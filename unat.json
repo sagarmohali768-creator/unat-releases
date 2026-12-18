@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6590,
-  "versionName": "6.59",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.59/Reels-6.59.apk",
-  "sha256": "094c367fe3da4dd2dad89c8818caef55fc149f979a0e196b09811bd7067470c2",
-  "sizeBytes": 1207308,
-  "notes": "6.59: story ek saath 3-4 clips leti hai aur 1-2-3-4 order mein chalti hai (tap = agla clip, upar counter), strip mein ek hi circle 'Your story (n)', upar wale bar par ek hi '+' (top-right) aur profile par bhi '+', Reels row upar, open par freeze hone wala file scan background thread par. Pehle se: earning-task list, ad 5s skip, Continue + 3s auto next, QR fix, poore terms, officialunat@gmail.com. NOT tested on a phone."
+  "versionCode": 6610,
+  "versionName": "6.61",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.61/Reels-6.61.apk",
+  "sha256": "9310490591fa29152d33b5fe4858ef6705564e5ee8a064fb784a15e7a6ff78d7",
+  "sizeBytes": 1207268,
+  "notes": "6.61: Reels tab ke top par story circle (blue U gaya), '+ upar right, Reels/Friends beech mein centre aur Friends bada. Story ek saath 3-4 clips leti hai aur 1-2-3-4 order mein chalti hai. Pehle se: earning-task list, ad 5s skip, Continue + 3s auto next, QR fix, poore terms, officialunat@gmail.com. NOT tested on a phone."
 }
