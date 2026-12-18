@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6640,
-  "versionName": "6.64",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.64/Reels-6.64.apk",
-  "sha256": "4cf9977073537687f3b70f11d6c03e4155bba5197758871b09cbd3f31095b8c4",
-  "sizeBytes": 1207580,
-  "notes": "6.64: Sagar ke teen membership plans (Rs 49/15 din, 99/1 mahina, 399/6 mahine), purana ladder hata; plans page par asli prices likhe hain; one month of Member ab 550 coins; Reels/Friends row upar header mein; profile ke Level pill ke bagal wala + hata. Pehle se: story 3-4 clips sequence, earning-task list, ad 5s skip, QR fix, poore terms, officialunat@gmail.com. NOT tested on a phone (emulator par dekha gaya)."
+  "versionCode": 6650,
+  "versionName": "6.65",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.65/Reels-6.65.apk",
+  "sha256": "5ae31e9e10e7e46eb367b0b3764511dba7dbe59a15ddf93830002caa69928dcd",
+  "sizeBytes": 1207620,
+  "notes": "6.65: AI chip ab reel ke caption ke andar hai (pehle top-left mein tha aur story circle se tak raha tha); teen-dot action button bada aur centered. Baaki sab 6.64 jaisa: teen membership plans (Rs 49/15 din, 99/1 mahina, 399/6 mahine), Reels/Friends row header mein, story 3-4 clips, earning tasks, ad 5s skip, QR fix, officialunat@gmail.com. NOT tested on a phone (emulator par khud dekha gaya)."
 }
