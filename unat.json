@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6570,
-  "versionName": "6.57",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.57/Reels-6.57.apk",
-  "sha256": "6baddacaa527c5926f7303c9c47ebb046e862022413e514219b2f18f7cefe3cf",
-  "sizeBytes": 1206804,
-  "notes": "6.57: upar wale bar par ek hi '+' (top-right, UNAT wordmark hataya), profile screen par bhi '+', story strip 4 circles ek width mein (side se scroll), Reels row thoda upar, aur open par hone wala freeze - file scans ab background thread par. Pehle se: earning-task list (point 14), ad 5s skip, Continue + 3s auto next, edit profile chhota + icons, QR fix, poore terms, officialunat@gmail.com. NOT tested on a phone."
+  "versionCode": 6590,
+  "versionName": "6.59",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.59/Reels-6.59.apk",
+  "sha256": "094c367fe3da4dd2dad89c8818caef55fc149f979a0e196b09811bd7067470c2",
+  "sizeBytes": 1207308,
+  "notes": "6.59: story ek saath 3-4 clips leti hai aur 1-2-3-4 order mein chalti hai (tap = agla clip, upar counter), strip mein ek hi circle 'Your story (n)', upar wale bar par ek hi '+' (top-right) aur profile par bhi '+', Reels row upar, open par freeze hone wala file scan background thread par. Pehle se: earning-task list, ad 5s skip, Continue + 3s auto next, QR fix, poore terms, officialunat@gmail.com. NOT tested on a phone."
 }
