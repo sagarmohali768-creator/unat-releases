@@ -1,0 +1,10 @@
+{
+  "app": "UNAT Reels",
+  "package": "com.reels.app",
+  "versionCode": 6560,
+  "versionName": "6.56",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.56/Reels-6.56.apk",
+  "sha256": "4f5f30a48ddbe4f2770f7ed73cecfca66c090e537311f94a79ed55a361949892",
+  "sizeBytes": 1206276,
+  "notes": "6.56: earning path par poori earning-task list - har task par tick ya cross aur progress (point 14). Update checker ab pehle GitHub manifest padhta hai, worker fallback hai. Pehle se: ads par ek hi membership darwaza, ad 5s skip, Continue + 3s auto next reel, edit profile chhota + icons, ek story jagah + ek '+', QR fix, poore terms, officialunat@gmail.com, storage asli cap. NOT tested on a phone."
+}
