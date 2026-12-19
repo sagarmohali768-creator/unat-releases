@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6680,
-  "versionName": "6.68",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.68/Reels-6.68.apk",
-  "sha256": "7029010284639826aa6d3f4f407bbb5f2bc575c8626fec7f5ed4a1c5c63628d4",
-  "sizeBytes": 1206896,
-  "notes": "6.68: Reels/Friends wala control top bar se poora hata diya - story circle, + button aur baaki top bar waise hi, feed mein koi aur badlav nahi. Baaki sab 6.67 jaisa: volume sirf phone ka level (100 par), AI chip caption ke andar, teen membership plans (Rs 49/15 din, 99/1 mahina, 399/6 mahine), story 3-4 clips, earning tasks, ad 5s skip, QR fix, officialunat@gmail.com. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6690,
+  "versionName": "6.69",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.69/Reels-6.69.apk",
+  "sha256": "77218040312b124a009b8f11a6239171bcf530a438d9a55a5f3565a542913fff",
+  "sizeBytes": 1206792,
+  "notes": "6.69: Reels/Friends control wapas top bar mein, aur uske beech ka hissa story circle ke beech ke saath ek hi seedhi line par (emulator par napa, 0.5 pixel ka farak). Story circle, + aur baaki sab waise hi. Baaki sab 6.68 jaisa: volume sirf phone ka level (100 par), AI chip caption ke andar, teen membership plans, story 3-4 clips, earning tasks, ad 5s skip, QR fix, officialunat@gmail.com. NOT tested on a phone (emulator par khud dekha gaya)."
 }
