@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6760,
-  "versionName": "6.76",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.76/Reels-6.76.apk",
-  "sha256": "e6dd8d274c3ab3d50c293d4767d849f2607bad6cf665b72e314f2b821f239d6f",
-  "sizeBytes": 1213832,
-  "notes": "6.76: naye user ke liye teen onboarding screens (offline reels, apni reel post karna, coins/levels) - Next aur Skip ke saath. Creator tools page ab poora khulta hai (pehle profile page use overwrite kar deta tha). Ads ab Unity jaisa slot system: har ad card par TEST AD aur slot id (rewarded-1..4), search screen par banner slot (search-banner), koi asli ad network nahi. Naya user feed par sabse zyada pasand ki gayi reels pehle dekhta hai. Isse pehle 6.75 mein: chat theme aur sticker doosre person tak jaate hain, aur caption mein \"With @user\" credit line. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6770,
+  "versionName": "6.77",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.77/Reels-6.77.apk",
+  "sha256": "552b0bb81a767ce466b0d640d29362a52f0b8e0bcfed1b22a0ffbc1e382f9aa2",
+  "sizeBytes": 1215384,
+  "notes": "6.77: channel banne ke baad pehla screen ab Choose your path hai - Become a Creator ya Become a Reel Scroller (marketing splash nahi, loop nahi). Creator chune to Creator tools, Scroller chune to feed. Choice yaad rehti hai, aur profile menu mein Change my path se badal sakte hain. Feed ke top bar ke neeche doosron ki stories ke circles aate hain (followed + jinke reels phone par hain), tap karne par story khulti hai. Isse pehle 6.75/6.76 mein: chat theme aur sticker doosre person tak, With @user credit line, TEST AD slot labels, onboarding, notifications, server-side coins/level/streak, trending aur featured server se. NOT tested on a phone (emulator par khud dekha gaya)."
 }
