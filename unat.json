@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6740,
-  "versionName": "6.74",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.74/Reels-6.74.apk",
-  "sha256": "c7f0e4be673c6f17a632b4e2e50cfdf40afa84211495126396aa9b259d2af3e2",
-  "sizeBytes": 1210992,
-  "notes": "6.74: server-side batch. Like aur comment ab reel ke owner ke paas notification bankar pahunchte hain (Activity tab mein dikhte hain). Story server par jaati hai aur wahan 24 ghante baad khud hat jaati hai. Coins, level aur streak server par bhi save hote hain, isliye reinstall ke baad bhi bache rehte hain. Trending ab server se aata hai (sab phones ke likes se), featured row server se bhi bharta hai, aur caption mein likha @username ab asli tag hai - dabane par us channel par jaata hai. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6760,
+  "versionName": "6.76",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.76/Reels-6.76.apk",
+  "sha256": "e6dd8d274c3ab3d50c293d4767d849f2607bad6cf665b72e314f2b821f239d6f",
+  "sizeBytes": 1213832,
+  "notes": "6.76: naye user ke liye teen onboarding screens (offline reels, apni reel post karna, coins/levels) - Next aur Skip ke saath. Creator tools page ab poora khulta hai (pehle profile page use overwrite kar deta tha). Ads ab Unity jaisa slot system: har ad card par TEST AD aur slot id (rewarded-1..4), search screen par banner slot (search-banner), koi asli ad network nahi. Naya user feed par sabse zyada pasand ki gayi reels pehle dekhta hai. Isse pehle 6.75 mein: chat theme aur sticker doosre person tak jaate hain, aur caption mein \"With @user\" credit line. NOT tested on a phone (emulator par khud dekha gaya)."
 }
