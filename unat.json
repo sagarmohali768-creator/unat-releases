@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6660,
-  "versionName": "6.66",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.66/Reels-6.66.apk",
-  "sha256": "e80fcf6e017e3f1af368b61d3a9807aad3684d51812dfdef2e8e74d8a21c4357",
-  "sizeBytes": 1206832,
-  "notes": "6.66: Reels aur Friends ab ek hi rounded segmented control mein hain (jo side chalu hai woh safed pill mein, Instagram jaisa); story circle left aur + right waise hi. Volume ab sirf phone ka apna level dikhata hai aur 100 par rukta hai - 200% boost ka poora raasta hata diya. Baaki sab 6.65 jaisa: AI chip caption ke andar, teen membership plans, story 3-4 clips, earning tasks, ad 5s skip, QR fix, officialunat@gmail.com. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6670,
+  "versionName": "6.67",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.67/Reels-6.67.apk",
+  "sha256": "c7d463a6e19e77c7c12125b397354d5a440b4bdba6b9d874e8add483fc631ef0",
+  "sizeBytes": 1206788,
+  "notes": "6.67: Reels/Friends segmented control 20dp upar - ab woh apni alag row jaisa saaf dikhta hai, story circle aur + waise hi. Baaki sab 6.66 jaisa: volume sirf phone ka level (100 par), AI chip caption ke andar, teen membership plans (Rs 49/15 din, 99/1 mahina, 399/6 mahine), story 3-4 clips, earning tasks, ad 5s skip, QR fix, officialunat@gmail.com. NOT tested on a phone (emulator par khud dekha gaya)."
 }
