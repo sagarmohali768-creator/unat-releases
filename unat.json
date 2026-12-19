@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6730,
-  "versionName": "6.73",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.73/Reels-6.73.apk",
-  "sha256": "843d1e61bd240f46a31fc27fedbc8fb668ff3e84f85bc96a32d307eac0d7aa79",
-  "sizeBytes": 1208012,
-  "notes": "6.73: QA round ke 9 defect fix. Home tab ab feed dikhata hai (pehle marketing page tha), Become a Creator ab Creator tools screen kholta hai jismein upload, levels, coins, invite, edit profile aur account status hai, khaali channel form par Save ab screen par laal mein batata hai kaunsa field chahiye, search box ka border, search screen par status bar ke icons dikhte hain, profile par ek hi empty message, tab row ke teen icon ek jaise, coins page ka naam ab Coins and ads, aur pehli baar kholne par background/notification ka system dialog form ke upar nahi aata. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6740,
+  "versionName": "6.74",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.74/Reels-6.74.apk",
+  "sha256": "c7f0e4be673c6f17a632b4e2e50cfdf40afa84211495126396aa9b259d2af3e2",
+  "sizeBytes": 1210992,
+  "notes": "6.74: server-side batch. Like aur comment ab reel ke owner ke paas notification bankar pahunchte hain (Activity tab mein dikhte hain). Story server par jaati hai aur wahan 24 ghante baad khud hat jaati hai. Coins, level aur streak server par bhi save hote hain, isliye reinstall ke baad bhi bache rehte hain. Trending ab server se aata hai (sab phones ke likes se), featured row server se bhi bharta hai, aur caption mein likha @username ab asli tag hai - dabane par us channel par jaata hai. NOT tested on a phone (emulator par khud dekha gaya)."
 }
