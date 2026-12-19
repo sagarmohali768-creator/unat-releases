@@ -1,10 +1,10 @@
 {
   "app": "UNAT Reels",
   "package": "com.reels.app",
-  "versionCode": 6770,
-  "versionName": "6.77",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.77/Reels-6.77.apk",
-  "sha256": "552b0bb81a767ce466b0d640d29362a52f0b8e0bcfed1b22a0ffbc1e382f9aa2",
-  "sizeBytes": 1215384,
-  "notes": "6.77: channel banne ke baad pehla screen ab Choose your path hai - Become a Creator ya Become a Reel Scroller (marketing splash nahi, loop nahi). Creator chune to Creator tools, Scroller chune to feed. Choice yaad rehti hai, aur profile menu mein Change my path se badal sakte hain. Feed ke top bar ke neeche doosron ki stories ke circles aate hain (followed + jinke reels phone par hain), tap karne par story khulti hai. Isse pehle 6.75/6.76 mein: chat theme aur sticker doosre person tak, With @user credit line, TEST AD slot labels, onboarding, notifications, server-side coins/level/streak, trending aur featured server se. NOT tested on a phone (emulator par khud dekha gaya)."
+  "versionCode": 6780,
+  "versionName": "6.78",
+  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.78/Reels-6.78.apk",
+  "sha256": "e161a2a6860c5967a23848d30ca2797b45fe563464528844dca519d0583d19d8",
+  "sizeBytes": 1215372,
+  "notes": "6.78: story patti saaf ki - chhote circles, thoda gap, aur jab kisi aur ki story na ho to patti dikhti hi nahi. Baaki sab 6.77 jaisa: pehle Choose your path (Creator ya Scroller), Creator par Creator tools, Scroller par feed, choice yaad rehti hai aur profile menu se badal sakti hai; doosron ki stories feed ke top bar ke neeche; notifications, server-side coins/level/streak, trending aur featured server se, TEST AD slots, chat theme aur sticker doosre person tak, With @user credit line. NOT tested on a phone (emulator par khud dekha gaya)."
 }
