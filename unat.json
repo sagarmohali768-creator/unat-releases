@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6800,
- "versionName": "6.80",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.80/Reels-6.80.apk",
- "sha256": "878c46e9abb2460d78e8f530d8dc22e94ce39fd5d83d83c9dc9b6e1ae29c0cce",
- "sizeBytes": 1216568,
- "notes": "6.80: teen membership perks ab sach bolte hain. Member badge plan se hi milta hai (server badge ho to wahi jeetta hai), Featured row har paid plan par apna card dikhata hai (pehle sirf 6-mahine plan par), aur search mein member ki reels upar aati hain. Pehle se: Home Instagram jaisa feed (followed + Suggested), alag Reels tab, Reels/Friends control sabse upar, story patti, notifications, server-side coins/level/streak, TEST AD slots. NOT tested on a phone (emulator par khud dekha gaya)."
+ "versionCode": 6810,
+ "versionName": "6.81",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.81/Reels-6.81.apk",
+ "sha256": "4e0badb6c189a88c317c398e7fcbcf69b527044423f08ccbfbe39f1748be7a91",
+ "sizeBytes": 1217060,
+ "notes": "6.81: Reels tab ka top row ab sirf Reels | Friends | + hai, sabse upar ek hi line mein, aur + tap karne par Create menu (New reel / New story) khulta hai. Reels se dono story circles hata diye. Home ab stories row se shuru hota hai (apni story pehle, phir doosron ki) aur uske neeche teen videos ek saath, teen alag channels ki, account naam aur caption ke saath. Pehle se: Instagram jaisa Home feed, member badge/Featured/search plan se, notifications, server-side coins/level/streak, TEST AD slots. NOT tested on a phone (emulator par khud dekha gaya)."
 }
