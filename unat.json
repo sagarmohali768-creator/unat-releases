@@ -1,10 +1,10 @@
 {
-  "app": "UNAT Reels",
-  "package": "com.reels.app",
-  "versionCode": 6780,
-  "versionName": "6.78",
-  "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.78/Reels-6.78.apk",
-  "sha256": "e161a2a6860c5967a23848d30ca2797b45fe563464528844dca519d0583d19d8",
-  "sizeBytes": 1215372,
-  "notes": "6.78: story patti saaf ki - chhote circles, thoda gap, aur jab kisi aur ki story na ho to patti dikhti hi nahi. Baaki sab 6.77 jaisa: pehle Choose your path (Creator ya Scroller), Creator par Creator tools, Scroller par feed, choice yaad rehti hai aur profile menu se badal sakti hai; doosron ki stories feed ke top bar ke neeche; notifications, server-side coins/level/streak, trending aur featured server se, TEST AD slots, chat theme aur sticker doosre person tak, With @user credit line. NOT tested on a phone (emulator par khud dekha gaya)."
+ "app": "UNAT Reels",
+ "package": "com.reels.app",
+ "versionCode": 6790,
+ "versionName": "6.79",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.79/Reels-6.79.apk",
+ "sha256": "89ff031d020783927003de2292f45b949439599bbb0e1b857d9c0da71d21415d",
+ "sizeBytes": 1216464,
+ "notes": "6.79: Home ab Instagram jaisa home feed hai - jo accounts follow karte ho unki videos, beech mein 4-5 naye logon ki (Suggested for you), aur scroll karte jaao to aage aur aati rehti hain; card par tap karne se wahi reel Reels tab mein khulti hai. Reels tab ab alag feed hai. Reels/Friends control wapas sabse upar hai, story circle ke upar. Pehle se: story patti, notifications, server-side coins/level/streak, trending aur featured server se, TEST AD slots, chat theme aur sticker, With @user credit line. NOT tested on a phone (emulator par khud dekha gaya)."
 }
