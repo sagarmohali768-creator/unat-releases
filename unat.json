@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6820,
- "versionName": "6.82",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.82/Reels-6.82.apk",
- "sha256": "6df9e0e26f0dc5ebee64571c29e8125404ad2b1897c05591b1efebf52b676b39",
- "sizeBytes": 1217252,
- "notes": "6.82: Create menu (+ par) ke har row par apna icon hai - New reel par film clapper, New story par camera. Kisi bhi row par tap seedha phone ke gallery picker mein le jaata hai, beech mein koi screen nahi (emulator par picker activity khud confirm ki). Pehle se: Reels top row Reels | Friends | +, Reels par koi story circle nahi, Home par stories row aur teen videos across, member badge/Featured/search plan se. NOT tested on a phone (emulator par khud dekha gaya)."
+ "versionCode": 6830,
+ "versionName": "6.83",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.83/Reels-6.83.apk",
+ "sha256": "e26fb8a521069ee6470b4bb063e11b54f5b03fa36d26c0cd6731bbc88e797827",
+ "sizeBytes": 1220240,
+ "notes": "6.83: apni video ka status. Feed par bheji hui video profile par Pending (\u23f3) dikhti hai, check ke baad Upload done \u2705, na pasand aane par Rejected \u26d4. Sirf bhejne wale ko, app restart ke baad bhi rehta hai, server se sync hota hai. Ek baar mein ek upload: picker ek video, doosri line mein, aur server bhi ek install se doosra upload ek saath mana karta hai. Pehle se: Create menu icons + seedha gallery picker, Reels top row Reels | Friends | +, Home par stories aur teen videos across. NOT tested on a phone (emulator par khud dekha gaya)."
 }
