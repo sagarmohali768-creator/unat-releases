@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6790,
- "versionName": "6.79",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.79/Reels-6.79.apk",
- "sha256": "89ff031d020783927003de2292f45b949439599bbb0e1b857d9c0da71d21415d",
- "sizeBytes": 1216464,
- "notes": "6.79: Home ab Instagram jaisa home feed hai - jo accounts follow karte ho unki videos, beech mein 4-5 naye logon ki (Suggested for you), aur scroll karte jaao to aage aur aati rehti hain; card par tap karne se wahi reel Reels tab mein khulti hai. Reels tab ab alag feed hai. Reels/Friends control wapas sabse upar hai, story circle ke upar. Pehle se: story patti, notifications, server-side coins/level/streak, trending aur featured server se, TEST AD slots, chat theme aur sticker, With @user credit line. NOT tested on a phone (emulator par khud dekha gaya)."
+ "versionCode": 6800,
+ "versionName": "6.80",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.80/Reels-6.80.apk",
+ "sha256": "878c46e9abb2460d78e8f530d8dc22e94ce39fd5d83d83c9dc9b6e1ae29c0cce",
+ "sizeBytes": 1216568,
+ "notes": "6.80: teen membership perks ab sach bolte hain. Member badge plan se hi milta hai (server badge ho to wahi jeetta hai), Featured row har paid plan par apna card dikhata hai (pehle sirf 6-mahine plan par), aur search mein member ki reels upar aati hain. Pehle se: Home Instagram jaisa feed (followed + Suggested), alag Reels tab, Reels/Friends control sabse upar, story patti, notifications, server-side coins/level/streak, TEST AD slots. NOT tested on a phone (emulator par khud dekha gaya)."
 }
