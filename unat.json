@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6810,
- "versionName": "6.81",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.81/Reels-6.81.apk",
- "sha256": "4e0badb6c189a88c317c398e7fcbcf69b527044423f08ccbfbe39f1748be7a91",
- "sizeBytes": 1217060,
- "notes": "6.81: Reels tab ka top row ab sirf Reels | Friends | + hai, sabse upar ek hi line mein, aur + tap karne par Create menu (New reel / New story) khulta hai. Reels se dono story circles hata diye. Home ab stories row se shuru hota hai (apni story pehle, phir doosron ki) aur uske neeche teen videos ek saath, teen alag channels ki, account naam aur caption ke saath. Pehle se: Instagram jaisa Home feed, member badge/Featured/search plan se, notifications, server-side coins/level/streak, TEST AD slots. NOT tested on a phone (emulator par khud dekha gaya)."
+ "versionCode": 6820,
+ "versionName": "6.82",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.82/Reels-6.82.apk",
+ "sha256": "6df9e0e26f0dc5ebee64571c29e8125404ad2b1897c05591b1efebf52b676b39",
+ "sizeBytes": 1217252,
+ "notes": "6.82: Create menu (+ par) ke har row par apna icon hai - New reel par film clapper, New story par camera. Kisi bhi row par tap seedha phone ke gallery picker mein le jaata hai, beech mein koi screen nahi (emulator par picker activity khud confirm ki). Pehle se: Reels top row Reels | Friends | +, Reels par koi story circle nahi, Home par stories row aur teen videos across, member badge/Featured/search plan se. NOT tested on a phone (emulator par khud dekha gaya)."
 }
