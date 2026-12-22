@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6830,
- "versionName": "6.83",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.83/Reels-6.83.apk",
- "sha256": "e26fb8a521069ee6470b4bb063e11b54f5b03fa36d26c0cd6731bbc88e797827",
- "sizeBytes": 1220240,
- "notes": "6.83: apni video ka status. Feed par bheji hui video profile par Pending (\u23f3) dikhti hai, check ke baad Upload done \u2705, na pasand aane par Rejected \u26d4. Sirf bhejne wale ko, app restart ke baad bhi rehta hai, server se sync hota hai. Ek baar mein ek upload: picker ek video, doosri line mein, aur server bhi ek install se doosra upload ek saath mana karta hai. Pehle se: Create menu icons + seedha gallery picker, Reels top row Reels | Friends | +, Home par stories aur teen videos across. NOT tested on a phone (emulator par khud dekha gaya)."
+ "versionCode": 6860,
+ "versionName": "6.86",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.86/Reels-6.86.apk",
+ "sha256": "49dc8b0df91499a97e86c282061601e639f804f035d5cc6f41abcdf1c3a08c59",
+ "sizeBytes": 2305380,
+ "notes": "6.86: approved look ka teesra pass. Avatar ring ab sabke liye cyan (upar) se pink (neeche); VIP badge star naam ke bagal mein. Secondary cards (Edit profile, Upload video, Creator tools, Account status) par 2dp cyan-to-pink border, fill #101420. Video ke chaaro taraf 1.5dp cyan-to-pink border. Bottom bar #101420, active item cyan. Splash par naya icon."
 }
