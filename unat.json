@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6860,
- "versionName": "6.86",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.86/Reels-6.86.apk",
- "sha256": "49dc8b0df91499a97e86c282061601e639f804f035d5cc6f41abcdf1c3a08c59",
- "sizeBytes": 2305380,
- "notes": "6.86: approved look ka teesra pass. Avatar ring ab sabke liye cyan (upar) se pink (neeche); VIP badge star naam ke bagal mein. Secondary cards (Edit profile, Upload video, Creator tools, Account status) par 2dp cyan-to-pink border, fill #101420. Video ke chaaro taraf 1.5dp cyan-to-pink border. Bottom bar #101420, active item cyan. Splash par naya icon."
+ "versionCode": 6870,
+ "versionName": "6.87",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.87/Reels-6.87.apk",
+ "sha256": "1054623afbd7e7af53f19430f53694b1819df296ac57021557307ba074ebb360",
+ "sizeBytes": 2305080,
+ "notes": "6.87: audit ke 18 points par kaam. Search screen poora dark (TEST AD banner hataya), chips scroll hote hain. Profile par ek Edit profile button aur ... menu; Upload video, Creator tools, Account status usi menu mein. Rewarded Ads ka blue pill gaya - Coins / Membership / Rewarded ads ek chhoti row mein. Coins screen se TEST AD slots gaye. Plans par saaf likha hai ki payment jald khulega. AI badge ab simple caption. Bottom bar mein paanch icon; coins profile se. Messages abhi chhupa hai. Story ring Home se hata. Reel par share button, aur caption par view count. Activity tab bhi dark."
 }
