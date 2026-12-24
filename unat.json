@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6870,
- "versionName": "6.87",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.87/Reels-6.87.apk",
- "sha256": "1054623afbd7e7af53f19430f53694b1819df296ac57021557307ba074ebb360",
- "sizeBytes": 2305080,
- "notes": "6.87: audit ke 18 points par kaam. Search screen poora dark (TEST AD banner hataya), chips scroll hote hain. Profile par ek Edit profile button aur ... menu; Upload video, Creator tools, Account status usi menu mein. Rewarded Ads ka blue pill gaya - Coins / Membership / Rewarded ads ek chhoti row mein. Coins screen se TEST AD slots gaye. Plans par saaf likha hai ki payment jald khulega. AI badge ab simple caption. Bottom bar mein paanch icon; coins profile se. Messages abhi chhupa hai. Story ring Home se hata. Reel par share button, aur caption par view count. Activity tab bhi dark."
+ "versionCode": 6880,
+ "versionName": "6.88",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.88/Reels-6.88.apk",
+ "sha256": "030aa4caec7b0015c465a18abe166a75cef95edd52dcc4f68077c78bbb8dea83",
+ "sizeBytes": 2312896,
+ "notes": "6.88: upload me trim aur draft. Video bhejne se pehle do slider se shuru aur ant chun sakte ho; cut bina re-encode hota hai, isliye picture quality nahi girti. Jo post adhoora chhoot raha ho use Draft me rakh sakte ho aur profile ke menu se baad me post kar sakte ho. Cover frame pehle se tha, wahi hai. Trending ab view count par chalta hai (UNAT ka apna counter), likes sirf tie todne ke liye. Monetisation page ab 'How to be ready for monetisation' hai aur saaf likhta hai ki abhi app kuch nahi deta."
 }
