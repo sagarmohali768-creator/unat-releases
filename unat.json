@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6880,
- "versionName": "6.88",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.88/Reels-6.88.apk",
- "sha256": "030aa4caec7b0015c465a18abe166a75cef95edd52dcc4f68077c78bbb8dea83",
- "sizeBytes": 2312896,
- "notes": "6.88: upload me trim aur draft. Video bhejne se pehle do slider se shuru aur ant chun sakte ho; cut bina re-encode hota hai, isliye picture quality nahi girti. Jo post adhoora chhoot raha ho use Draft me rakh sakte ho aur profile ke menu se baad me post kar sakte ho. Cover frame pehle se tha, wahi hai. Trending ab view count par chalta hai (UNAT ka apna counter), likes sirf tie todne ke liye. Monetisation page ab 'How to be ready for monetisation' hai aur saaf likhta hai ki abhi app kuch nahi deta."
+ "versionCode": 6900,
+ "versionName": "6.90",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.90/Reels-6.90.apk",
+ "sha256": "1b4c562487e0b500c6317ab96261d7ca293306467a28a1b2f2bf7f304b5a65a9",
+ "sizeBytes": 5531990,
+ "notes": "6.90: activity page ki purani galat line hat gayi, aur Settings me naya Music credits page hai (har track ka artist, licence CC0 ya CC BY 4.0, aur source). Baaki app 6.89 jaisa hi hai."
 }
