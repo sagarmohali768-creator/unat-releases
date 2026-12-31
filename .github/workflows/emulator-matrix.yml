@@ -1,0 +1,287 @@
+name: emulator-matrix
+run-name: emulator matrix - ${{ inputs.release_tag || 'latest release' }}
+
+# Screen-size proof for the published UNAT Reels APK on GitHub's free public-repo runners.
+# Pattern taken from pierridotite/mobile-agent-testers (one device per matrix row, all rows in
+# parallel), minus its AI agents: no model, no API key, nothing to pay for. Each row boots an
+# Android emulator, pins the screen to an exact dp size, installs the release APK, launches it,
+# and saves screenshots + logcat as artifacts.
+# Public repo and Linux runners only: a private repo needs paid Actions minutes and macOS
+# runners are billed at 10x, so neither is used here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to test (empty = latest release)"
+        default: ""
+        required: false
+      apk_asset:
+        description: "Asset name or glob inside that release, or a full https:// URL to an APK"
+        default: "*.apk"
+        required: false
+      api_level:
+        description: "Android API level for every row"
+        default: "33"
+        required: false
+      settle_seconds:
+        description: "Seconds to wait after launch before the first screenshot"
+        default: "25"
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: emulator-matrix
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          # dp = px / (dpi / 160). The screen is pinned with wm size + wm density, so the dp
+          # width each row claims is the dp width the app actually gets, whatever the AVD is.
+          - label: "320dp-small"
+            profile: "pixel_2"
+            width: 480
+            height: 800
+            density: 240
+          - label: "360dp-normal"
+            profile: "pixel_2"
+            width: 1080
+            height: 1920
+            density: 480
+          - label: "411dp-large"
+            profile: "pixel_2"
+            width: 1080
+            height: 1920
+            density: 420
+          - label: "800dp-tablet"
+            profile: "pixel_tablet"
+            width: 800
+            height: 1280
+            density: 160
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ inputs.apk_asset }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p apkdl
+          case "$ASSET" in
+            http*)
+              curl -fsSL --retry 3 -o apkdl/app.apk "$ASSET"
+              ;;
+            *)
+              if [ -n "$TAG" ]; then
+                gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir apkdl
+              else
+                gh release download --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir apkdl
+              fi
+              ;;
+          esac
+          APK=$(ls apkdl/*.apk | head -1)
+          test -s "$APK"
+          cp "$APK" app.apk
+          SIZE=$(stat -c %s app.apk)
+          SHA=$(sha256sum app.apk | cut -d' ' -f1)
+          echo "::notice::APK $(basename "$APK"), $SIZE bytes, sha256 $SHA"
+          {
+            echo "### ${{ matrix.label }}"
+            echo ""
+            echo "| item | value |"
+            echo "| --- | --- |"
+            echo "| APK | $(basename "$APK"), $SIZE bytes |"
+            echo "| sha256 | \`$SHA\` |"
+            echo "| requested dp | $(( ${{ matrix.width }} * 160 / ${{ matrix.density }} )) x $(( ${{ matrix.height }} * 160 / ${{ matrix.density }} )) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The AVD wants several GB of userdata and the runner starts with little free space.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo apt-get clean || true
+          df -h / | tail -1
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Pick an AVD profile that exists
+        id: prof
+        env:
+          WANTED: ${{ matrix.profile }}
+        run: |
+          IDS=$("$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list device -c 2>/dev/null | tr -d '\r' || true)
+          if printf '%s\n' "$IDS" | grep -qx "$WANTED"; then
+            echo "profile=$WANTED" >> "$GITHUB_OUTPUT"
+            echo "::notice::AVD profile $WANTED"
+          else
+            echo "profile=pixel_2" >> "$GITHUB_OUTPUT"
+            echo "::warning::AVD profile $WANTED not on this runner, pixel_2 used; the dp size is still pinned below"
+          fi
+
+      - name: Emulator, install, launch, screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LABEL: ${{ matrix.label }}
+          PROFILE_USED: ${{ steps.prof.outputs.profile }}
+          W: ${{ matrix.width }}
+          H: ${{ matrix.height }}
+          D: ${{ matrix.density }}
+          SETTLE: ${{ inputs.settle_seconds }}
+          PKG: com.reels.app
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ steps.prof.outputs.profile }}
+          cores: 4
+          ram-size: 4096
+          emulator-boot-timeout: 1200
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          script: |
+            set -uo pipefail
+            out="results/${LABEL}"
+            mkdir -p "$out"
+            say() { echo "::notice::$*"; }
+
+            adb wait-for-device
+            for i in $(seq 1 180); do
+              [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+              sleep 5
+            done
+            adb shell input keyevent KEYCODE_WAKEUP || true
+            adb shell wm dismiss-keyguard || true
+
+            # Pin the screen to the dp size this row claims.
+            adb shell wm size "${W}x${H}"
+            adb shell wm density "$D"
+            adb shell settings put global window_animation_scale 0 || true
+            adb shell settings put global transition_animation_scale 0 || true
+            adb shell settings put global animator_duration_scale 0 || true
+            sleep 5
+
+            wm_size=$(adb shell wm size | tr -d '\r' | tr '\n' ' ')
+            wm_density=$(adb shell wm density | tr -d '\r' | tr '\n' ' ')
+            api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+            model=$(adb shell getprop ro.product.model | tr -d '\r')
+            say "device $model, API $api, $wm_size, $wm_density"
+            {
+              echo "| device | $model, API $api |"
+              echo "| AVD profile | $PROFILE_USED |"
+              echo "| screen (wm) | $wm_size |"
+              echo "| density (wm) | $wm_density |"
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            if ! adb install -r -g app.apk > "$out/install.txt" 2>&1; then
+              say "install failed on ${LABEL}"
+              cat "$out/install.txt"
+              echo "| install | FAILED |" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            say "installed: $(grep -o 'Success' "$out/install.txt" | head -1)"
+            adb shell pm list packages > "$out/packages.txt" 2>&1 || true
+            if ! grep -qx "package:${PKG}" "$out/packages.txt"; then
+              say "package ${PKG} not found after install"
+              echo "| package | MISSING |" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+
+            adb logcat -c || true
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > "$out/launch.txt" 2>&1 || true
+            sleep "$SETTLE"
+
+            shot() { adb exec-out screencap -p > "$out/$1.png"; }
+            shot "01-launch"
+            cx=$((W / 2)); y1=$((H * 3 / 4)); y2=$((H / 4)); n=2
+            for i in 1 2 3; do
+              adb shell input swipe "$cx" "$y1" "$cx" "$y2" 250 || true
+              sleep 4
+              shot "0${n}-swipe${i}"
+              n=$((n + 1))
+            done
+            ls -l "$out"/*.png || true
+
+            focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')
+            adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E 'topResumedActivity|mResumedActivity' | tr -d '\r' > "$out/activity.txt" || true
+            adb logcat -d -v threadtime > "$out/logcat.txt" 2>&1 || true
+            crashes=$(grep -c 'FATAL EXCEPTION' "$out/logcat.txt" || echo 0)
+            shots=$(ls "$out"/*.png 2>/dev/null | wc -l)
+            say "focus: $focus | fatal exceptions: $crashes | screenshots: $shots"
+
+            fail=0
+            if printf '%s' "$focus" | grep -q "$PKG"; then
+              verdict="app in front"
+            else
+              verdict="app NOT in front"
+              fail=1
+            fi
+            if grep -A3 'FATAL EXCEPTION' "$out/logcat.txt" 2>/dev/null | grep -q "$PKG"; then
+              verdict="$verdict, crashed"
+              fail=1
+            fi
+            {
+              echo "| launch | $verdict |"
+              echo "| focus | \`$focus\` |"
+              echo "| screenshots | $shots |"
+              echo "| fatal exceptions | $crashes |"
+              echo "| result | $([ $fail -eq 0 ] && echo PASS || echo FAIL) |"
+              echo ""
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "$verdict" > "$out/verdict.txt"
+            exit $fail
+
+      - name: Screenshots and logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.label }}
+          path: results/
+          retention-days: 30
+
+  index:
+    name: artifact index
+    needs: matrix
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Where the screenshots are
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## Emulator matrix: ${{ needs.matrix.result }}"
+            echo ""
+            echo "| row | result |"
+            echo "| --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --paginate \
+            --jq '.jobs[] | "| \(.name) | \(.conclusion // .status) |"' >> "$GITHUB_STEP_SUMMARY" || true
+          {
+            echo ""
+            echo "### Artifacts"
+            echo ""
+            echo "| artifact | size | link |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+            --jq ".artifacts[] | \"| \(.name) | \(.size_in_bytes) B | [open](https://github.com/$REPO/actions/runs/$RUN_ID/artifacts/\(.id)) |\"" \
+            >> "$GITHUB_STEP_SUMMARY" || true
