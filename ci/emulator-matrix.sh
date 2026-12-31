@@ -73,6 +73,8 @@ adb logcat -d -v threadtime > "$out/logcat.txt" 2>&1 || true
 crashes=$(grep -c 'FATAL EXCEPTION' "$out/logcat.txt" || echo 0)
 shots=$(ls "$out"/*.png 2>/dev/null | wc -l)
 say "focus: $focus | fatal exceptions: $crashes | screenshots: $shots"
+cat "$out/launch.txt" 2>/dev/null || true
+cat "$out/activity.txt" 2>/dev/null || true
 
 fail=0
 if printf '%s' "$focus" | grep -q "$PKG"; then
@@ -93,5 +95,12 @@ fi
   echo "| result | $([ $fail -eq 0 ] && echo PASS || echo FAIL) |"
   echo ""
 } >> "$GITHUB_STEP_SUMMARY"
+if [ "$fail" -ne 0 ]; then
+  echo "::group::why it failed on ${LABEL}"
+  echo "launch output:"; cat "$out/launch.txt" 2>/dev/null || true
+  echo "app lines from logcat:"
+  grep -iE "reels|AndroidRuntime|ActivityManager|Force finishing" "$out/logcat.txt" | tail -40 || true
+  echo "::endgroup::"
+fi
 echo "$verdict" > "$out/verdict.txt"
 exit $fail
