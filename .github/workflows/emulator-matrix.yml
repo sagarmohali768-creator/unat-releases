@@ -28,10 +28,6 @@ on:
         description: "Seconds to wait after launch before the first screenshot"
         default: "25"
         required: false
-      only_row:
-        description: "Run a single row by its exact label (empty = all rows)"
-        default: ""
-        required: false
 
 permissions:
   contents: write   # the screenshots are committed to ci-screens/ so they have a public raw URL
@@ -44,7 +40,6 @@ concurrency:
 jobs:
   matrix:
     name: ${{ matrix.label }}
-    if: inputs.only_row == '' || inputs.only_row == matrix.label
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
