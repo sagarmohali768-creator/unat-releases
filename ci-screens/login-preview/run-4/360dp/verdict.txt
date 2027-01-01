@@ -1,0 +1,7 @@
+steps: onboarding; save-channel@540 845; profile-fallback@bottom-right; 
+focus:   mCurrentFocus=Window{dfdc3ca u0 com.reels.app/com.reels.app.MainActivity}
+light md5: 3384a1f9534c812ec1c557684ee94b11
+dark md5: b45527f3b313965422e2d6cf6894ee3a
+fatal exceptions: 0
+0
+result: FAIL settings entry not found; dark toggle not found
