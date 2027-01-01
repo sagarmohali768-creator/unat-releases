@@ -1,0 +1,7 @@
+steps: profile-fallback@bottom-right; 
+focus:   mCurrentFocus=Window{59574db u0 com.reels.app/com.reels.app.MainActivity}
+light md5: d9d0e4af1b2a2a235729a98f9f4753fa
+dark md5: d9d0e4af1b2a2a235729a98f9f4753fa
+fatal exceptions: 0
+0
+result: FAIL settings entry not found; dark toggle not found
