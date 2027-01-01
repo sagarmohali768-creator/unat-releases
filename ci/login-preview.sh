@@ -43,6 +43,52 @@ if ! adb install -r -g app.apk > "$out/install.txt" 2>&1; then
   say "install FAILED on ${LABEL}"
   cat "$out/install.txt"
   echo "install FAILED" > "$out/verdict.txt"
+# Login-screen preview shots on one pinned dp size.
+# A fresh install opens on "Create your channel" (stored on the phone only), so the walker fills a
+# throwaway channel name first, then: Profile tab -> Settings -> "Login screen preview" ->
+# light shot -> Dark toggle -> dark shot. No account, no login, nothing leaves the emulator.
+# Called by .github/workflows/login-preview.yml as a single line, because the emulator action runs
+# each line of its `script:` in its own shell.
+set -uo pipefail
+
+out="results/${LABEL:?LABEL is not set}"
+mkdir -p "$out"
+say() { echo "::notice::$*"; }
+
+adb wait-for-device
+for i in $(seq 1 180); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 5
+done
+adb shell input keyevent KEYCODE_WAKEUP || true
+adb shell wm dismiss-keyguard || true
+
+# Pin the dp size: dp = px / (dpi / 160).
+adb shell wm size "${W}x${H}"
+adb shell wm density "$D"
+adb shell settings put global window_animation_scale 0 || true
+adb shell settings put global transition_animation_scale 0 || true
+adb shell settings put global animator_duration_scale 0 || true
+sleep 5
+
+model=$(adb shell getprop ro.product.model | tr -d '\r')
+api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+wm_size=$(adb shell wm size | tr -d '\r' | tr '\n' ' ')
+wm_density=$(adb shell wm density | tr -d '\r' | tr '\n' ' ')
+{
+  echo "| item | value |"
+  echo "| --- | --- |"
+  echo "| row | ${LABEL} |"
+  echo "| device | ${model}, API ${api} |"
+  echo "| screen | ${wm_size} |"
+  echo "| density | ${wm_density} |"
+} >> "$GITHUB_STEP_SUMMARY"
+say "device ${model}, API ${api}, ${wm_size}, ${wm_density}"
+
+if ! adb install -r -g app.apk > "$out/install.txt" 2>&1; then
+  say "install FAILED on ${LABEL}"
+  cat "$out/install.txt"
+  echo "install FAILED" > "$out/verdict.txt"
   exit 1
 fi
 say "installed: $(grep -o 'Success' "$out/install.txt" | head -1)"
@@ -52,26 +98,56 @@ dump() {
   adb pull /sdcard/ui.xml "$out/ui.xml" > /dev/null 2>&1
 }
 
-# Where the walker got to, for the report.
+focus_now() { adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r'; }
+
 steps=""
 
-# tap_text PATTERN [STEP NAME]: tap the first node whose text or content-desc contains PATTERN.
+tap_xy() {
+  adb shell input tap "$1" "$2" || true
+  sleep 3
+}
+
+# tap_text PATTERN [STEP NAME]
 tap_text() {
-  local pattern="$1" name="${2:-$1}"
+  local pattern="$1" name="${2:-$1}" spot
   dump
-  local spot
   spot=$(python3 ci/ui_find.py "$out/ui.xml" "$pattern" 2>/dev/null | head -1)
-  if [ -z "$spot" ]; then
-    return 1
-  fi
+  [ -z "$spot" ] && return 1
   say "tap ${name}: ${spot}"
   steps="${steps}${name}@${spot}; "
-  adb shell input tap $spot || true
-  sleep 3
+  tap_xy $spot
   return 0
 }
 
-# scroll_to PATTERN: swipe up until the node is on screen (and leave it on screen, untapped).
+# wait_front SECONDS: wait until the app owns the focused window.
+wait_front() {
+  local limit="${1:-90}" i
+  for i in $(seq 1 "$limit"); do
+    if focus_now | grep -q "$PKG"; then
+      return 0
+    fi
+    sleep 2
+  done
+  return 1
+}
+
+# dismiss_anr: "app isn't responding" dialogs block the walk on slow rows; tap Wait.
+dismiss_anr() {
+  local i
+  for i in 1 2 3; do
+    dump
+    if python3 ci/ui_find.py "$out/ui.xml" "isn't responding" > /dev/null 2>&1; then
+      say "ANR dialog on screen, tapping Wait"
+      steps="${steps}anr-wait; "
+      tap_text "wait" "anr-wait" || adb shell input keyevent KEYCODE_BACK || true
+      sleep 2
+    else
+      return 0
+    fi
+  done
+}
+
+# scroll_to PATTERN: swipe up until the node is on screen.
 scroll_to() {
   local pattern="$1" i
   for i in $(seq 1 8); do
@@ -86,6 +162,18 @@ scroll_to() {
   return 1
 }
 
+# fill_field INDEX TEXT: type into the INDEX-th EditText on screen.
+fill_field() {
+  local index="$1" text="$2" spot
+  dump
+  spot=$(python3 ci/ui_find.py "$out/ui.xml" --class EditText --index "$index" 2>/dev/null | head -1)
+  [ -z "$spot" ] && return 1
+  tap_xy $spot
+  adb shell input text "$text" || true
+  sleep 1
+  return 0
+}
+
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 
 fail=0
@@ -94,23 +182,46 @@ verdict=""
 adb logcat -c || true
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > "$out/launch.txt" 2>&1 || true
 sleep "$SETTLE"
+dismiss_anr
+if ! wait_front 60; then
+  say "app not in front after launch, relaunching once"
+  adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1 || true
+  sleep 15
+  dismiss_anr
+  wait_front 60 || true
+fi
+dump
+python3 ci/ui_find.py "$out/ui.xml" --list > "$out/texts-launch.txt" 2>/dev/null || true
+
+# First run: "Create your channel". Fill a throwaway channel so the profile and settings exist.
+if python3 ci/ui_find.py "$out/ui.xml" "create your channel" > /dev/null 2>&1; then
+  say "onboarding: creating a throwaway channel"
+  steps="${steps}onboarding; "
+  fill_field 0 "UNAT Preview" && fill_field 1 "unatpreview" || say "could not fill the channel form"
+  dump
+  tap_text "save" "save-channel" || { adb shell input keyevent KEYCODE_ENTER || true; }
+  sleep 6
+  dismiss_anr
+  wait_front 60 || true
+fi
 
 # 1. Profile tab (rightmost in the bottom bar).
 if ! tap_text "profile" "profile-tab"; then
-  # Some builds label the tab with the account name instead; try the rightmost bottom slot.
-  say "no 'profile' node found, tapping the bottom-right corner"
+  say "no 'profile' node found, tapping the bottom-right slot"
   steps="${steps}profile-fallback@bottom-right; "
   adb shell input tap $((W * 88 / 100)) $((H * 95 / 100)) || true
-  sleep 3
+  sleep 4
 fi
+dump
 python3 ci/ui_find.py "$out/ui.xml" --list > "$out/texts-profile.txt" 2>/dev/null || true
 
-# 2. Settings row.
+# 2. Settings.
 if ! tap_text "settings" "settings"; then
-  fail=1
-  verdict="settings entry not found"
+  scroll_to "settings" || true
+  tap_text "settings" "settings" || { fail=1; verdict="settings entry not found"; }
 fi
 sleep 2
+dump
 python3 ci/ui_find.py "$out/ui.xml" --list > "$out/texts-settings.txt" 2>/dev/null || true
 
 # 3. "Login screen preview" sits below Levels and badges, so it may need a scroll.
@@ -126,20 +237,21 @@ if [ "$fail" -eq 0 ]; then
   fi
 fi
 
-sleep 4
+sleep 5
+dump
 python3 ci/ui_find.py "$out/ui.xml" --list > "$out/texts-preview.txt" 2>/dev/null || true
 shot "light"
 light_sum=$(md5sum "$out/light.png" | cut -d' ' -f1)
 
 # 4. Dark via the top-right toggle.
 toggled=0
-for pattern in "dark" "light / dark" "light/dark" "light"; do
+for pattern in "dark" "light / dark" "light/dark" "theme" "light"; do
   if tap_text "$pattern" "toggle-${pattern}"; then
     toggled=1
     break
   fi
 done
-sleep 4
+sleep 5
 shot "dark"
 dark_sum=$(md5sum "$out/dark.png" | cut -d' ' -f1)
 if [ "$toggled" -eq 0 ]; then
@@ -150,7 +262,7 @@ elif [ "$light_sum" = "$dark_sum" ]; then
   fail=1
 fi
 
-focus=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' | tr -d '\r')
+focus=$(focus_now)
 adb logcat -d -v threadtime > "$out/logcat.txt" 2>&1 || true
 crashes=$(grep -c 'FATAL EXCEPTION' "$out/logcat.txt" || echo 0)
 
