@@ -1,10 +1,10 @@
 {
  "app": "UNAT Reels",
  "package": "com.reels.app",
- "versionCode": 6900,
- "versionName": "6.90",
- "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.90/Reels-6.90.apk",
- "sha256": "1b4c562487e0b500c6317ab96261d7ca293306467a28a1b2f2bf7f304b5a65a9",
- "sizeBytes": 5531990,
- "notes": "6.90: activity page ki purani galat line hat gayi, aur Settings me naya Music credits page hai (har track ka artist, licence CC0 ya CC BY 4.0, aur source). Baaki app 6.89 jaisa hi hai."
+ "versionCode": 6910,
+ "versionName": "6.91",
+ "apkUrl": "https://github.com/sagarmohali768-creator/unat-releases/releases/download/v6.91/Reels-6.91.apk",
+ "sha256": "8c6179186827d2dc877cb857776806b9b93abd7330a17d85b1b2d3a1a02dd029",
+ "sizeBytes": 4865934,
+ "notes": "6.91: naya app icon (Sagar ki image se - legacy aur adaptive dono, safed margin hataya) aur chhote phone (320dp) par profile ke username/phone hint ka aakhir kata nahi dikhta. Baaki app 6.90 jaisa hi hai."
 }
