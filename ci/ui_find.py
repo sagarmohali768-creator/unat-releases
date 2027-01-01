@@ -2,8 +2,9 @@
 """Find an element in a uiautomator dump and print the centre of its bounds.
 
 Usage:
-  python3 ci/ui_find.py ui.xml "login screen preview"      -> "x y" of the first match
+  python3 ci/ui_find.py ui.xml "login screen preview"      -> "x y" of the first text/desc match
   python3 ci/ui_find.py ui.xml --list                      -> every text/content-desc on screen
+  python3 ci/ui_find.py ui.xml --class EditText --index 0  -> centre of the Nth view of that class
 
 Matching is a case-insensitive substring on text or content-desc, so a
 button labelled "Login screen preview" is found by "login screen".
@@ -22,11 +23,7 @@ def parse(path):
             data = fh.read()
     except OSError:
         return []
-    nodes = []
-    for tag in NODE.findall(data):
-        attrs = dict(ATTR.findall(tag))
-        nodes.append(attrs)
-    return nodes
+    return [dict(ATTR.findall(tag)) for tag in NODE.findall(data)]
 
 
 def centre(attrs):
@@ -39,21 +36,44 @@ def centre(attrs):
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+def labels(nodes):
+    seen = []
+    for n in nodes:
+        label = (n.get("text") or "").strip() or (n.get("content-desc") or "").strip()
+        if label and label not in seen:
+            seen.append(label)
+    return seen
+
+
 def main():
     if len(sys.argv) < 3:
         print(__doc__)
         return 2
     nodes = parse(sys.argv[1])
-    if sys.argv[2] == "--list":
-        seen = []
-        for n in nodes:
-            label = (n.get("text") or "").strip() or (n.get("content-desc") or "").strip()
-            if label and label not in seen:
-                seen.append(label)
-        for label in seen:
+    args = sys.argv[2:]
+
+    if args[0] == "--list":
+        for label in labels(nodes):
             print(label)
         return 0
-    needle = sys.argv[2].lower()
+
+    if args[0] == "--class":
+        wanted = args[1].lower()
+        index = 0
+        if "--index" in args:
+            index = int(args[args.index("--index") + 1])
+        hits = []
+        for n in nodes:
+            if n.get("class", "").lower().endswith(wanted):
+                spot = centre(n)
+                if spot:
+                    hits.append(spot)
+        if index < len(hits):
+            print("%d %d" % hits[index])
+            return 0
+        return 1
+
+    needle = args[0].lower()
     for n in nodes:
         text = (n.get("text") or "").strip()
         desc = (n.get("content-desc") or "").strip()
