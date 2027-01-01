@@ -1,0 +1,7 @@
+steps: onboarding; save-channel@240 497; profile-fallback@bottom-right; overflow@417 577; settings@240 431; 
+focus:   mCurrentFocus=Window{8700e0c u0 com.reels.app/com.reels.app.MainActivity}
+light md5: e5d885792dffdedc450705945d5e812e
+dark md5: dddb1fa56b1dbfa758f718ae19709d8a
+fatal exceptions: 0
+0
+result: FAIL 'Login screen preview' row not found in Settings; dark toggle not found
