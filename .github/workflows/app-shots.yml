@@ -16,8 +16,9 @@ on:
         description: "Direct https URL of the APK to install"
         required: true
       package:
-        description: "Android package name, e.g. com.unat.gallery"
-        required: true
+        description: "Expected Android package name (optional: the APK's own name is used and a mismatch only warns)"
+        default: ""
+        required: false
       app_name:
         description: "Display name shown in the run summary"
         default: ""
@@ -63,6 +64,29 @@ jobs:
             echo "| sha256 | \`$SHA\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Package name from the APK
+        id: pkg
+        env:
+          WANTED: ${{ inputs.package }}
+        run: |
+          set -uo pipefail
+          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          PKG=""
+          if [ -x "$TOOLS/aapt2" ]; then
+            PKG=$("$TOOLS/aapt2" dump packagename app.apk 2>/dev/null | tr -d '\r' | head -1)
+          fi
+          if [ -z "$PKG" ] && [ -x "$TOOLS/aapt" ]; then
+            PKG=$("$TOOLS/aapt" dump badging app.apk 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+          fi
+          [ -n "$PKG" ] || PKG="$WANTED"
+          [ -n "$PKG" ] || { echo "::error::could not read a package name from the APK"; exit 1; }
+          echo "pkg=$PKG" >> "$GITHUB_OUTPUT"
+          if [ -n "$WANTED" ] && [ "$WANTED" != "$PKG" ]; then
+            echo "::warning::the APK says $PKG, the input said $WANTED; using the APK's name"
+          fi
+          echo "::notice::package $PKG"
+          echo "| package | \`$PKG\` |" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
@@ -80,7 +104,7 @@ jobs:
         env:
           LABEL: ${{ inputs.label }}
           APP_NAME: ${{ inputs.app_name }}
-          PKG: ${{ inputs.package }}
+          PKG: ${{ steps.pkg.outputs.pkg }}
           W: 1080
           H: 1920
           D: 480
