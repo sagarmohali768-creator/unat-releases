@@ -53,20 +53,18 @@ fi
 
 # Optional: put some photos on the phone so a gallery app has something to show.
 if [ "${SEED_PHOTOS:-0}" = "1" ]; then
-  mkdir -p /tmp/seed
-  i=1
-  for spec in "#0ea5e9-#7c3aed" "#f97316-#db2777" "#22c55e-#0ea5e9" "#f59e0b-#ef4444" "#6366f1-#22d3ee" "#ec4899-#f59e0b" "#14b8a6-#6366f1" "#ef4444-#7c3aed" "#84cc16-#0ea5e9"; do
-    convert -size 1080x1920 "gradient:${spec}" -gravity center -pointsize 90 -fill white -annotate 0 "Sample $i" "/tmp/seed/photo$i.jpg" 2>/dev/null || true
-    i=$((i + 1))
-  done
+  # No ImageMagick on the runner: write the sample photos with python3 (stdlib only).
+  python3 ci/seed-photos.py /tmp/seed || true
   ls -l /tmp/seed || true
+  adb shell mkdir -p /sdcard/Pictures /sdcard/DCIM/Camera || true
   adb push /tmp/seed/. /sdcard/Pictures/ > "$out/push.txt" 2>&1 || true
+  adb push /tmp/seed/. /sdcard/DCIM/Camera/ >> "$out/push.txt" 2>&1 || true
   # API 29+ ignores the MEDIA_SCANNER_SCAN_FILE broadcast, so ask MediaProvider to scan the volume.
   adb shell content call --uri content://media --method scan_volume --arg external_primary > "$out/scan.txt" 2>&1 || true
   for f in $(seq 1 9); do
-    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/photo$f.jpg" >/dev/null 2>&1 || true
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/photo$f.png" >/dev/null 2>&1 || true
   done
-  sleep 8
+  sleep 12
   {
     echo "seed files made: $(ls /tmp/seed 2>/dev/null | wc -l)"
     echo "files on device: $(adb shell ls /sdcard/Pictures 2>/dev/null | tr -d '\r' | wc -l)"
