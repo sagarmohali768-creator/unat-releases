@@ -51,6 +51,24 @@ if ! adb shell pm list packages | tr -d '\r' | grep -qx "package:${PKG}"; then
   exit 1
 fi
 
+# Optional: put some photos on the phone so a gallery app has something to show.
+if [ "${SEED_PHOTOS:-0}" = "1" ]; then
+  mkdir -p /tmp/seed
+  i=1
+  for spec in "#0ea5e9-#7c3aed" "#f97316-#db2777" "#22c55e-#0ea5e9" "#f59e0b-#ef4444" "#6366f1-#22d3ee" "#ec4899-#f59e0b" "#14b8a6-#6366f1" "#ef4444-#7c3aed" "#84cc16-#0ea5e9"; do
+    convert -size 1080x1920 "gradient:${spec}" -gravity center -pointsize 90 -fill white -annotate 0 "Sample $i" "/tmp/seed/photo$i.jpg" 2>/dev/null || true
+    i=$((i + 1))
+  done
+  ls -l /tmp/seed || true
+  adb push /tmp/seed/. /sdcard/Pictures/ > "$out/push.txt" 2>&1 || true
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures > "$out/scan.txt" 2>&1 || true
+  for f in $(seq 1 9); do
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/photo$f.jpg" >/dev/null 2>&1 || true
+  done
+  sleep 3
+  say "seeded photos: $(adb shell ls /sdcard/Pictures 2>/dev/null | tr -d '\r' | wc -l) files"
+fi
+
 adb logcat -c || true
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 > "$out/launch.txt" 2>&1 || true
 sleep "$SETTLE"
