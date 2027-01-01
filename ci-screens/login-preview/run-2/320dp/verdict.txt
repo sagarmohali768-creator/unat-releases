@@ -1,0 +1,7 @@
+steps: profile-fallback@bottom-right; 
+focus:   mCurrentFocus=Window{3b00c8c u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+light md5: 264382d47e481ba883e39ad675706b6b
+dark md5: 58cee0f5460b927e7b40d512da635494
+fatal exceptions: 0
+0
+result: FAIL settings entry not found; dark toggle not found
