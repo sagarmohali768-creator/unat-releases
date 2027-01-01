@@ -1,0 +1,8 @@
+seed files made: 9
+files on device: 9
+mediastore rows: 18
+--- push ---
+/tmp/seed/./: 9 files pushed, 0 skipped. 0.2 MB/s (55034 bytes in 0.246s)
+/tmp/seed/./: 9 files pushed, 0 skipped. 0.2 MB/s (55034 bytes in 0.330s)
+--- scan ---
+Result: Bundle[{}]
