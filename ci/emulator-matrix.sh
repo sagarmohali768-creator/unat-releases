@@ -102,5 +102,10 @@ if [ "$fail" -ne 0 ]; then
   grep -iE "reels|AndroidRuntime|ActivityManager|Force finishing" "$out/logcat.txt" | tail -40 || true
   echo "::endgroup::"
 fi
+# What the phone's own home screen shows for the app (launcher icon), after the app checks.
+adb shell input keyevent KEYCODE_HOME || true
+sleep 4
+shot "05-home"
+
 echo "$verdict" > "$out/verdict.txt"
 exit $fail
