@@ -61,12 +61,20 @@ if [ "${SEED_PHOTOS:-0}" = "1" ]; then
   done
   ls -l /tmp/seed || true
   adb push /tmp/seed/. /sdcard/Pictures/ > "$out/push.txt" 2>&1 || true
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures > "$out/scan.txt" 2>&1 || true
+  # API 29+ ignores the MEDIA_SCANNER_SCAN_FILE broadcast, so ask MediaProvider to scan the volume.
+  adb shell content call --uri content://media --method scan_volume --arg external_primary > "$out/scan.txt" 2>&1 || true
   for f in $(seq 1 9); do
     adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/photo$f.jpg" >/dev/null 2>&1 || true
   done
-  sleep 3
-  say "seeded photos: $(adb shell ls /sdcard/Pictures 2>/dev/null | tr -d '\r' | wc -l) files"
+  sleep 8
+  {
+    echo "seed files made: $(ls /tmp/seed 2>/dev/null | wc -l)"
+    echo "files on device: $(adb shell ls /sdcard/Pictures 2>/dev/null | tr -d '\r' | wc -l)"
+    echo "mediastore rows: $(adb shell content query --uri content://media/external/images/media --projection _id 2>/dev/null | tr -d '\r' | wc -l)"
+    echo "--- push ---"; cat "$out/push.txt" 2>/dev/null || true
+    echo "--- scan ---"; cat "$out/scan.txt" 2>/dev/null || true
+  } > "$out/seed.txt" 2>&1
+  say "seeded: $(grep -m1 'files on device' "$out/seed.txt") / $(grep -m1 'mediastore rows' "$out/seed.txt")"
 fi
 
 adb logcat -c || true
