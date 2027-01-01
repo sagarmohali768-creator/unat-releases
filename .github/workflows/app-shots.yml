@@ -23,6 +23,10 @@ on:
         description: "Display name shown in the run summary"
         default: ""
         required: false
+      seed_photos:
+        description: "1 = put a few sample photos on the phone before launch (for gallery apps)"
+        default: "0"
+        required: false
       api_level:
         description: "Android API level of the emulator (30 also has ARM32 translation for armeabi-v7a APKs)"
         default: "33"
@@ -113,6 +117,7 @@ jobs:
           H: 1920
           D: 480
           SETTLE: ${{ inputs.settle_seconds }}
+          SEED_PHOTOS: ${{ inputs.seed_photos }}
         with:
           api-level: ${{ inputs.api_level }}
           target: google_apis
