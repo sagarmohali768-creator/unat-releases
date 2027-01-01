@@ -1,0 +1,1 @@
+    mResumedActivity: ActivityRecord{4e20ffa u0 com.unat.gallery/.MainActivity t9}

@@ -1,0 +1,7 @@
+seed files made: 0
+files on device: 0
+mediastore rows: 1
+--- push ---
+/tmp/seed/./: 0 files pushed, 0 skipped.
+--- scan ---
+Result: Bundle[{}]
