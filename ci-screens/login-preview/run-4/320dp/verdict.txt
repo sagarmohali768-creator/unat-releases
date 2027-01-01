@@ -1,0 +1,7 @@
+steps: onboarding; profile-fallback@bottom-right; 
+focus:   mCurrentFocus=Window{7bae6ee u0 Select input method}
+light md5: a119364125c1a5f4220d33460dcabf24
+dark md5: a119364125c1a5f4220d33460dcabf24
+fatal exceptions: 0
+0
+result: FAIL settings entry not found; dark toggle not found

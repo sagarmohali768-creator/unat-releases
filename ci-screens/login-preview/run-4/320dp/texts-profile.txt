@@ -1,0 +1,5 @@
+Choose input method
+Show virtual keyboard
+Keep it on screen while physical keyboard is active
+Gboard
+Google Voice Typing
