@@ -153,6 +153,10 @@ open_home() {
   tap_xy $((W * 12 / 100)) $((H * 95 / 100))
   steps="${steps}home-tab; "
 }
+open_reels() {
+  tap_xy $((W * 50 / 100)) $((H * 95 / 100))
+  steps="${steps}reels-tab; "
+}
 open_overflow() {
   local pattern
   for pattern in "more options" "⋯" "more" "menu"; do
@@ -254,6 +258,15 @@ capture_theme_set() {
   labels_to "home-${theme}"
   shot "home-${theme}"
   record "HOME (${theme}): screenshot captured; edge-to-edge and bottom navigation require visual check"
+
+  open_reels
+  sleep 2
+  dump
+  labels_to "reel-${theme}-frame1"
+  shot "reel-${theme}-frame1"
+  sleep 2
+  shot "reel-${theme}-frame2"
+  record "REEL (${theme}): two frames captured; visually check video movement and absence of neon border"
 
   open_profile
   dump
