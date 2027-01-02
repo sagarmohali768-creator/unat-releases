@@ -1,0 +1,19 @@
+SPLASH: captured video frame frame-020.png; verify gradient and wordmark visually
+THEMES: no explicit Light and Dark pair found; captured the app's default theme
+--- default theme ---
+HOME (default): screenshot captured; edge-to-edge and bottom navigation require visual check
+REEL (default): two frames captured; visually check video movement and absence of neon border
+PROFILE (default): screenshot captured; top hairline and hidden system navigation require visual check
+PROFILE AVATAR STORY (default): FAIL, New story with Camera and Gallery not visible after profile-avatar tap
+STORY COMPOSER (default): PASS, Camera and Gallery are visible after avatar tap
+OVERFLOW MENU (default): expected labels all present; distinct UI labels=26; verify visible menu contains exactly five rows visually
+SETTINGS PAGE (default): entry and one scrolled screenshot captured; visually verify white background and visible rows
+SETTINGS TOGGLE: FAIL, no accessible checkable toggle found while scrolling Settings
+SETTINGS CACHE SIZE (default): PASS, used amount appears before cap: Storage used by downloaded reels: 407 MB / 2048 MB.  Watched: 1  Liked: 0  Saved: 0
+HELP/ABOUT (default): PASS, Login screen preview row is visible
+OWNER TOOLS STORAGE (default): FAIL, storage line not visible; screenshot captured
+APP: no fatal exception detected
+STEPS: save-channel@540 883; profile-tab; overflow@954 1101; theme-colour@678 1262; home-tab; reels-tab; profile-tab; home-tab; story-avatar@132 274; profile-tab; overflow@954 1101; settings@678 1691; profile-tab; profile-tab; overflow@954 560; creator-tools@678 1293; profile-tab; 
+FATAL EXCEPTIONS: 0
+0
+FINAL FOCUS:   mCurrentFocus=Window{7ad93db u0 com.reels.app/com.reels.app.MainActivity}
