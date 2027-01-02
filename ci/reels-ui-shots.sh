@@ -274,10 +274,13 @@ capture_theme_set() {
   shot "profile-${theme}"
   record "PROFILE (${theme}): screenshot captured; top hairline and hidden system navigation require visual check"
 
-  # Tap the profile avatar itself, at its expected position, not the profile photo edit control.
-  avx=$((64 * D / 160))
-  avy=$((180 * D / 160))
-  tap_xy "$avx" "$avy"
+  # The Home screen's first story tile is the user's own avatar and the entry point for the Camera/Gallery composer.
+  open_home
+  if ! tap_text "Your story" "story-avatar"; then
+    record "STORY COMPOSER (${theme}): FAIL, own-story tile was not found on Home"
+    script_fail=1
+    return 0
+  fi
   sleep 4
   dump
   labels_to "story-composer-${theme}"
