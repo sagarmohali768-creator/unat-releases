@@ -1,0 +1,13 @@
+SPLASH: captured video frame frame-028.png; verify gradient and wordmark visually
+THEMES: no explicit Light and Dark pair found; captured the app's default theme
+--- default theme ---
+HOME (default): screenshot captured; edge-to-edge and bottom navigation require visual check
+PROFILE (default): screenshot captured; top hairline and hidden system navigation require visual check
+STORY COMPOSER (default): FAIL, Camera and Gallery were not both visible after avatar tap
+OVERFLOW MENU (default): expected labels all present; distinct UI labels=5; verify visible menu contains exactly five rows visually
+HELP/ABOUT (default): PASS, Login screen preview row is visible
+APP: no fatal exception detected
+STEPS: save-channel@240 497; profile-tab; overflow@417 577; theme-colour@307 219; home-tab; profile-tab; profile-tab; overflow@417 577; settings@307 435; help-and-about@240 542; profile-tab; 
+FATAL EXCEPTIONS: 0
+0
+FINAL FOCUS:   mCurrentFocus=Window{d3fc8c0 u0 com.reels.app/com.reels.app.MainActivity}
