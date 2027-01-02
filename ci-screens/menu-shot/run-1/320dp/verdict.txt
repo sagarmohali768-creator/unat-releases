@@ -1,0 +1,7 @@
+steps: onboarding; save-channel@240 497; profile-fallback; overflow@417 577; 
+focus:   mCurrentFocus=Window{2b7e282 u0 PopupWindow:b5d26ee}
+visible text rows: 5
+missing expected items: none
+fatal exceptions: 0
+0
+result: FAIL 5 expected menu items present; no additional text rows; app not in foreground at capture
