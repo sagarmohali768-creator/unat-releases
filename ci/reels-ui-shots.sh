@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Capture the requested UNAT Reels 6.95 UI screens on one pinned Android dp size.
+# Capture the requested UNAT Reels 6.97 UI screens on one pinned Android dp size.
 # No app source is changed. Any channel values entered here are throwaway on the emulator.
 set -uo pipefail
 
@@ -102,6 +102,106 @@ tap_text() {
   say "tap ${name}: ${spot}"
   steps="${steps}${name}@${spot}; "
   tap_xy $spot
+  return 0
+}
+read_visible_toggle() {
+  python3 - "$out/ui.xml" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+bounds_re = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except (OSError, ET.ParseError):
+    raise SystemExit(1)
+candidates = []
+for node in root.iter("node"):
+    cls = node.attrib.get("class", "")
+    low = cls.lower()
+    checkable = node.attrib.get("checkable", "").lower() == "true"
+    switch_class = "switch" in low or "compoundbutton" in low
+    if not (checkable or switch_class) or node.attrib.get("enabled", "true").lower() == "false":
+        continue
+    match = bounds_re.search(node.attrib.get("bounds", ""))
+    if not match:
+        continue
+    x1, y1, x2, y2 = map(int, match.groups())
+    if x2 <= x1 or y2 <= y1:
+        continue
+    state = node.attrib.get("checked", "unknown").lower()
+    if state not in ("true", "false"):
+        state = "unknown"
+    rank = (0 if switch_class else 1, 0 if state != "unknown" else 1, (y1+y2)//2, (x1+x2)//2)
+    text = (node.attrib.get("text") or node.attrib.get("content-desc") or "").replace("\t", " ")
+    cls = cls.replace("\t", " ")
+    candidates.append((rank, x1, y1, x2, y2, state, text, cls))
+if candidates:
+    _, x1, y1, x2, y2, state, text, cls = min(candidates, key=lambda row: row[0])
+    print("%d\t%d\t%s\t%s\t%s" % ((x1+x2)//2, (y1+y2)//2, state, text, cls))
+PY
+}
+find_visible_toggle() {
+  local i found
+  for i in $(seq 1 20); do
+    dump
+    found=$(read_visible_toggle 2>/dev/null || true)
+    if [ -n "$found" ]; then
+      printf '%s\n' "$found"
+      return 0
+    fi
+    adb shell input swipe $((W / 2)) $((H * 8 / 10)) $((W / 2)) $((H * 25 / 100)) 350 || true
+    sleep 1
+  done
+  return 1
+}
+capture_settings_toggle() {
+  local toggle tx ty state label cls press_pid
+  if ! toggle=$(find_visible_toggle); then
+    record "SETTINGS TOGGLE: FAIL, no accessible checkable toggle found while scrolling Settings"
+    shot "settings-toggle-missing"
+    script_fail=1
+    return 1
+  fi
+  IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+  if [ "$state" = "unknown" ]; then
+    record "SETTINGS TOGGLE: FAIL, accessible control has no readable checked state (label=${label:-none}, class=${cls:-unknown})"
+    shot "settings-toggle-unverified"
+    script_fail=1
+    return 1
+  fi
+  if [ "$state" = "true" ]; then
+    tap_xy "$tx" "$ty"
+    dump
+    read_visible_toggle
+    IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+  fi
+  if [ "$state" != "false" ]; then
+    record "SETTINGS TOGGLE: FAIL, could not establish OFF state (label=${label:-none}, state=${state:-missing})"
+    shot "settings-toggle-unverified"
+    script_fail=1
+    return 1
+  fi
+  shot "settings-toggle-off"
+  record "SETTINGS TOGGLE OFF: captured, label=${label:-none}; verify pixels visually"
+  adb shell input tap "$tx" "$ty" || true
+  sleep 2
+  dump
+  read_visible_toggle
+  IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+  if [ "$state" != "true" ]; then
+    record "SETTINGS TOGGLE ON: FAIL, checked state did not become true (label=${label:-none}, state=${state:-missing})"
+    shot "settings-toggle-on-failed"
+    script_fail=1
+    return 1
+  fi
+  shot "settings-toggle-on"
+  record "SETTINGS TOGGLE ON: captured, label=${label:-none}; verify pixels visually"
+  adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900 > "$out/toggle-press.txt" 2>&1 &
+  press_pid=$!
+  sleep 0.20
+  shot "settings-toggle-pressed"
+  wait "$press_pid" || true
+  record "SETTINGS TOGGLE PRESS: captured while pointer was held; verify knob squash visually"
   return 0
 }
 fill_field() {
@@ -274,7 +374,23 @@ capture_theme_set() {
   shot "profile-${theme}"
   record "PROFILE (${theme}): screenshot captured; top hairline and hidden system navigation require visual check"
 
-  # The Home screen's first story tile is the user's own avatar and the entry point for the Camera/Gallery composer.
+  # Check the larger profile-avatar hit area on 6.97. The center is scaled from the 320dp profile layout.
+  avx=$((W * 18 / 100))
+  avy=$((H * 44 / 100))
+  tap_xy "$avx" "$avy"
+  dump
+  labels_to "profile-avatar-story-${theme}"
+  shot "profile-avatar-new-story-${theme}"
+  if grep -Fqi "new story" "$out/texts-profile-avatar-story-${theme}.txt" && grep -Fqi "camera" "$out/texts-profile-avatar-story-${theme}.txt" && grep -Fqi "gallery" "$out/texts-profile-avatar-story-${theme}.txt"; then
+    record "PROFILE AVATAR STORY (${theme}): PASS, New story dialog shows Camera and Gallery"
+  else
+    record "PROFILE AVATAR STORY (${theme}): FAIL, New story with Camera and Gallery not visible after profile-avatar tap"
+    script_fail=1
+  fi
+  adb shell input keyevent KEYCODE_BACK || true
+  sleep 2
+
+  # The Home screen's first story tile is the user's own avatar and the entry point for Camera/Gallery.
   open_home
   if ! tap_text "Your story" "story-avatar"; then
     record "STORY COMPOSER (${theme}): FAIL, own-story tile was not found on Home"
@@ -322,6 +438,7 @@ capture_theme_set() {
   else
     sleep 3
     labels_to "settings-${theme}"
+    capture_settings_toggle || true
     if ! has_text "help and about"; then scroll_to "help and about" || true; fi
     if tap_text "help and about" "help-and-about" || tap_text "help & about" "help-and-about"; then
       sleep 3
