@@ -1,0 +1,16 @@
+SPLASH: captured video frame frame-030.png; verify gradient and wordmark visually
+THEMES: no explicit Light and Dark pair found; captured the app's default theme
+--- default theme ---
+HOME (default): screenshot captured; edge-to-edge and bottom navigation require visual check
+REEL (default): two frames captured; visually check video movement and absence of neon border
+PROFILE (default): screenshot captured; top hairline and hidden system navigation require visual check
+PROFILE AVATAR STORY (default): PASS, New story dialog shows Camera and Gallery
+STORY COMPOSER (default): PASS, Camera and Gallery are visible after avatar tap
+OVERFLOW MENU (default): FAIL, missing Invite friends and family; Settings; Creator tools; distinct UI labels=19
+HELP/ABOUT (default): FAIL, Settings entry not tappable
+OWNER TOOLS STORAGE (default): FAIL, owner tools entry not found
+APP: no fatal exception detected
+STEPS: save-channel@240 497; profile-tab; overflow@417 577; theme-colour@279 657; home-tab; reels-tab; profile-tab; home-tab; story-avatar@65 137; profile-tab; overflow@417 577; profile-tab; profile-tab; overflow@417 577; 
+FATAL EXCEPTIONS: 0
+0
+FINAL FOCUS:   mCurrentFocus=Window{a63813c u0 com.reels.app/com.reels.app.MainActivity}
