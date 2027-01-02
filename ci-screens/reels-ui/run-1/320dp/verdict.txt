@@ -1,0 +1,14 @@
+SPLASH: captured video frame frame-040.png; verify gradient and wordmark visually
+THEMES: no explicit Light and Dark pair found; captured the app's default theme
+--- default theme ---
+HOME (default): screenshot captured; edge-to-edge and bottom navigation require visual check
+PROFILE (default): screenshot captured; top hairline and hidden system navigation require visual check
+STORY COMPOSER (default): FAIL, Camera and Gallery were not both visible after avatar tap
+OVERFLOW MENU (default): FAIL, menu was not opened
+HELP/ABOUT (default): FAIL, Settings entry not tappable
+APP: no fatal exception detected
+APP: FAIL, app was not foreground at final check
+STEPS: profile-tab; home-tab; profile-tab; profile-tab; profile-tab; 
+FATAL EXCEPTIONS: 0
+0
+FINAL FOCUS:   mCurrentFocus=Window{754162a u0 ImmersiveModeConfirmation}
