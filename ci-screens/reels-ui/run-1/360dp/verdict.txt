@@ -1,0 +1,1 @@
+SPLASH: captured video frame frame-020.png; verify gradient and wordmark visually
