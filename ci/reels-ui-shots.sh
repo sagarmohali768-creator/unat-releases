@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Capture the requested UNAT Reels 6.97 UI screens on one pinned Android dp size.
+# Capture the requested UNAT Reels 6.98 UI screens on one pinned Android dp size.
 # No app source is changed. Any channel values entered here are throwaway on the emulator.
 set -uo pipefail
 
@@ -137,7 +137,7 @@ for node in root.iter("node"):
     candidates.append((rank, x1, y1, x2, y2, state, text, cls))
 if candidates:
     _, x1, y1, x2, y2, state, text, cls = min(candidates, key=lambda row: row[0])
-    print("%d\t%d\t%s\t%s\t%s" % ((x1+x2)//2, (y1+y2)//2, state, text, cls))
+    print("%d\t%d\t%s\t%s\t%s\t%d\t%d\t%d\t%d" % ((x1+x2)//2, (y1+y2)//2, state, text, cls, x1, y1, x2, y2))
 PY
 }
 find_visible_toggle() {
@@ -155,53 +155,88 @@ find_visible_toggle() {
   return 1
 }
 capture_settings_toggle() {
-  local toggle tx ty state label cls press_pid
+  local theme="${1:-default}" toggle tx ty state label cls x1 y1 x2 y2 press_pid
+  local off_image="settings-toggle-off-${theme}" on_image="settings-toggle-on-${theme}" pressed_image="settings-toggle-pressed-${theme}"
+  local off_x="" on_x="" delta=""
   if ! toggle=$(find_visible_toggle); then
     record "SETTINGS TOGGLE: FAIL, no accessible checkable toggle found while scrolling Settings"
-    shot "settings-toggle-missing"
+    shot "settings-toggle-missing-${theme}"
     script_fail=1
     return 1
   fi
-  IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+  IFS=$'\t' read -r tx ty state label cls x1 y1 x2 y2 <<< "$toggle"
   if [ "$state" = "unknown" ]; then
     record "SETTINGS TOGGLE: FAIL, accessible control has no readable checked state (label=${label:-none}, class=${cls:-unknown})"
-    shot "settings-toggle-unverified"
+    shot "settings-toggle-unverified-${theme}"
     script_fail=1
     return 1
   fi
   if [ "$state" = "true" ]; then
     tap_xy "$tx" "$ty"
     dump
-    read_visible_toggle
-    IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+    toggle=$(read_visible_toggle 2>/dev/null || true)
+    if [ -n "$toggle" ]; then
+      IFS=$'\t' read -r tx ty state label cls x1 y1 x2 y2 <<< "$toggle"
+    else
+      state="unknown"
+    fi
   fi
   if [ "$state" != "false" ]; then
-    record "SETTINGS TOGGLE: FAIL, could not establish OFF state (label=${label:-none}, state=${state:-missing})"
-    shot "settings-toggle-unverified"
+    record "SETTINGS TOGGLE OFF: FAIL, could not establish OFF state (label=${label:-none}, state=${state:-missing})"
+    shot "settings-toggle-unverified-${theme}"
     script_fail=1
     return 1
   fi
-  shot "settings-toggle-off"
-  record "SETTINGS TOGGLE OFF: captured, label=${label:-none}; verify pixels visually"
+  shot "$off_image"
+  off_x=$(python3 ci/png_knob_left.py "$out/${off_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${off_image}-measure-error.txt" || true)
+  if [[ "$off_x" =~ ^[0-9]+$ ]]; then
+    record "SETTINGS TOGGLE OFF: PASS, label=${label:-none}; knob left-edge x=${off_x}px"
+  else
+    record "SETTINGS TOGGLE OFF: FAIL, screenshot captured but knob left edge could not be measured"
+    script_fail=1
+  fi
   adb shell input tap "$tx" "$ty" || true
   sleep 2
   dump
-  read_visible_toggle
-  IFS=$'\t' read -r tx ty state label cls <<< "$toggle"
+  toggle=$(read_visible_toggle 2>/dev/null || true)
+  if [ -n "$toggle" ]; then
+    IFS=$'\t' read -r tx ty state label cls x1 y1 x2 y2 <<< "$toggle"
+  else
+    state="unknown"
+  fi
   if [ "$state" != "true" ]; then
     record "SETTINGS TOGGLE ON: FAIL, checked state did not become true (label=${label:-none}, state=${state:-missing})"
-    shot "settings-toggle-on-failed"
+    shot "settings-toggle-on-failed-${theme}"
     script_fail=1
     return 1
   fi
-  shot "settings-toggle-on"
-  record "SETTINGS TOGGLE ON: captured, label=${label:-none}; verify pixels visually"
-  adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900 > "$out/toggle-press.txt" 2>&1 &
+  shot "$on_image"
+  on_x=$(python3 ci/png_knob_left.py "$out/${on_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${on_image}-measure-error.txt" || true)
+  if [[ "$on_x" =~ ^[0-9]+$ ]]; then
+    record "SETTINGS TOGGLE ON: PASS, label=${label:-none}; knob left-edge x=${on_x}px"
+  else
+    record "SETTINGS TOGGLE ON: FAIL, screenshot captured but knob left edge could not be measured"
+    script_fail=1
+  fi
+  if [[ "$off_x" =~ ^[0-9]+$ && "$on_x" =~ ^[0-9]+$ ]]; then
+    delta=$((on_x - off_x))
+    [ "$delta" -lt 0 ] && delta=$((-delta))
+    if [ "$delta" -ge 24 ]; then
+      record "SETTINGS TOGGLE KNOB MOVEMENT: PASS, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
+    else
+      record "SETTINGS TOGGLE KNOB MOVEMENT: FAIL, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
+      script_fail=1
+    fi
+  else
+    record "SETTINGS TOGGLE KNOB MOVEMENT: FAIL, OFF/ON pixel positions unavailable"
+    script_fail=1
+  fi
+  adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900 > "$out/toggle-press-${theme}.txt" 2>&1 &
   press_pid=$!
   sleep 0.20
-  shot "settings-toggle-pressed"
+  shot "$pressed_image"
   wait "$press_pid" || true
-  record "SETTINGS TOGGLE PRESS: captured while pointer was held; verify knob squash visually"
+  record "SETTINGS TOGGLE PRESS: captured during held pointer; visually verify knob squash"
   return 0
 }
 fill_field() {
@@ -438,7 +473,7 @@ capture_theme_set() {
   else
     sleep 3
     labels_to "settings-${theme}"
-    capture_settings_toggle || true
+    capture_settings_toggle "$theme" || true
     if ! has_text "help and about"; then scroll_to "help and about" || true; fi
     if tap_text "help and about" "help-and-about" || tap_text "help & about" "help-and-about"; then
       sleep 3
