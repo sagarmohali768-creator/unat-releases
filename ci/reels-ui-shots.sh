@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Capture the requested UNAT Reels 6.98 UI screens on one pinned Android dp size.
+# Capture UNAT Reels UI screenshots and verdicts on one pinned Android dp size.
 # No app source is changed. Any channel values entered here are throwaway on the emulator.
 set -uo pipefail
 
@@ -187,6 +187,7 @@ capture_settings_toggle() {
     script_fail=1
     return 1
   fi
+  labels_to "settings-toggle-off-${theme}"
   shot "$off_image"
   off_x=$(python3 ci/png_knob_left.py "$out/${off_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${off_image}-measure-error.txt" || true)
   if [[ "$off_x" =~ ^[0-9]+$ ]]; then
@@ -210,6 +211,7 @@ capture_settings_toggle() {
     script_fail=1
     return 1
   fi
+  labels_to "settings-toggle-on-${theme}"
   shot "$on_image"
   on_x=$(python3 ci/png_knob_left.py "$out/${on_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${on_image}-measure-error.txt" || true)
   if [[ "$on_x" =~ ^[0-9]+$ ]]; then
@@ -239,6 +241,63 @@ capture_settings_toggle() {
   record "SETTINGS TOGGLE PRESS: captured during held pointer; visually verify knob squash"
   return 0
 }
+capture_settings_cache_size() {
+  local theme="${1:-default}" text_file="texts-settings-cache-size-${1:-default}.txt"
+  local row
+  adb shell input swipe $((W / 2)) $((H * 25 / 100)) $((W / 2)) $((H * 80 / 100)) 350 || true
+  sleep 1
+  if ! scroll_to "Storage used by downloaded reels"; then
+    if ! scroll_to "cache"; then scroll_to "storage" || true; fi
+  fi
+  dump
+  labels_to "settings-cache-size-${theme}"
+  shot "settings-cache-size-${theme}"
+  row=$(grep -Ei 'storage|cache' "$out/$text_file" 2>/dev/null | head -1 || true)
+  if [ -n "$row" ] && printf '%s\n' "$row" | grep -Eqi '[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB).*/[[:space:]]*(Auto|[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB))'; then
+    record "SETTINGS CACHE SIZE (${theme}): PASS, used amount appears before cap: ${row}"
+  else
+    record "SETTINGS CACHE SIZE (${theme}): FAIL, expected a visible used / cap cache row; captured text: ${row:-none}"
+    script_fail=1
+  fi
+}
+
+capture_owner_tools_storage() {
+  local theme="${1:-default}" text_file="texts-owner-tools-storage-${1:-default}.txt"
+  local row
+  open_profile
+  if ! open_overflow; then
+    record "OWNER TOOLS STORAGE (${theme}): FAIL, profile overflow did not open"
+    script_fail=1
+    return 1
+  fi
+  if ! tap_text "Creator tools" "creator-tools" && ! tap_text "Owner tools" "owner-tools"; then
+    record "OWNER TOOLS STORAGE (${theme}): FAIL, owner tools entry not found"
+    script_fail=1
+    return 1
+  fi
+  sleep 3
+  scroll_to "storage" || true
+  dump
+  labels_to "owner-tools-storage-${theme}"
+  shot "owner-tools-storage-${theme}"
+  row=$(grep -Ei 'storage|cache' "$out/$text_file" 2>/dev/null | head -1 || true)
+  if [ -z "$row" ]; then
+    record "OWNER TOOLS STORAGE (${theme}): FAIL, storage line not visible; screenshot captured"
+    script_fail=1
+  elif printf '%s\n' "$row" | grep -Eqi '/[[:space:]]*0([.]0)?[[:space:]]*MB'; then
+    record "OWNER TOOLS STORAGE (${theme}): FAIL, cap still reads 0 MB: ${row}"
+    script_fail=1
+  elif printf '%s\n' "$row" | grep -Eqi '/[[:space:]]*(Auto|[1-9][0-9]*([.][0-9]+)?[[:space:]]*(MB|GB))'; then
+    record "OWNER TOOLS STORAGE (${theme}): PASS, cap is not 0 MB: ${row}"
+  else
+    record "OWNER TOOLS STORAGE (${theme}): FAIL, cap text not recognized: ${row}"
+    script_fail=1
+  fi
+  adb shell input keyevent KEYCODE_BACK || true
+  sleep 2
+  open_profile
+}
+
 fill_field() {
   local index="$1" text="$2" spot value try
   for try in 1 2 3; do
@@ -472,8 +531,15 @@ capture_theme_set() {
     script_fail=1
   else
     sleep 3
-    labels_to "settings-${theme}"
+    labels_to "settings-page-${theme}"
+    shot "settings-page-${theme}"
+    adb shell input swipe $((W / 2)) $((H * 80 / 100)) $((W / 2)) $((H * 38 / 100)) 350 || true
+    sleep 1
+    labels_to "settings-page-scroll-${theme}"
+    shot "settings-page-scroll-${theme}"
+    record "SETTINGS PAGE (${theme}): entry and one scrolled screenshot captured; visually verify white background and visible rows"
     capture_settings_toggle "$theme" || true
+    capture_settings_cache_size "$theme"
     if ! has_text "help and about"; then scroll_to "help and about" || true; fi
     if tap_text "help and about" "help-and-about" || tap_text "help & about" "help-and-about"; then
       sleep 3
@@ -498,6 +564,7 @@ capture_theme_set() {
   adb shell input keyevent KEYCODE_BACK || true
   sleep 2
   open_profile
+  capture_owner_tools_storage "$theme" || true
 }
 
 # Discover whether the app exposes explicit light and dark choices through Theme colour.
