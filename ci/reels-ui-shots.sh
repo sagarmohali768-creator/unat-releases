@@ -157,9 +157,17 @@ find_visible_toggle() {
 capture_settings_toggle() {
   local theme="${1:-default}" toggle tx ty state label cls x1 y1 x2 y2 press_pid
   local off_image="settings-toggle-off-${theme}" on_image="settings-toggle-on-${theme}" pressed_image="settings-toggle-pressed-${theme}"
-  local off_x="" on_x="" delta=""
+  local off_x="" on_x="" delta="" off_text=0 on_text=0
+  # The toggle lives below the first Settings view. Scroll explicitly through ADMIN to its row.
+  scroll_to "ADMIN" || true
+  if ! scroll_to "Ads in the feed"; then
+    record "SETTINGS TOGGLE (${LABEL}, ${theme}): FAIL, ADMIN / Ads in the feed row not found while scrolling Settings"
+    shot "settings-toggle-missing-${theme}"
+    script_fail=1
+    return 1
+  fi
   if ! toggle=$(find_visible_toggle); then
-    record "SETTINGS TOGGLE: FAIL, no accessible checkable toggle found while scrolling Settings"
+    record "SETTINGS TOGGLE (${LABEL}, ${theme}): FAIL, no accessible checkable toggle found at Ads in the feed"
     shot "settings-toggle-missing-${theme}"
     script_fail=1
     return 1
@@ -182,18 +190,20 @@ capture_settings_toggle() {
     fi
   fi
   if [ "$state" != "false" ]; then
-    record "SETTINGS TOGGLE OFF: FAIL, could not establish OFF state (label=${label:-none}, state=${state:-missing})"
+    record "SETTINGS TOGGLE OFF (${LABEL}, ${theme}): FAIL, could not establish OFF state (label=${label:-none}, state=${state:-missing})"
     shot "settings-toggle-unverified-${theme}"
     script_fail=1
     return 1
   fi
   labels_to "settings-toggle-off-${theme}"
+  off_text=0
+  grep -Eiq '(^|[^[:alpha:]])off([^[:alpha:]]|$)' "$out/texts-settings-toggle-off-${theme}.txt" && off_text=1
   shot "$off_image"
   off_x=$(python3 ci/png_knob_left.py "$out/${off_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${off_image}-measure-error.txt" || true)
-  if [[ "$off_x" =~ ^[0-9]+$ ]]; then
-    record "SETTINGS TOGGLE OFF: PASS, label=${label:-none}; knob left-edge x=${off_x}px"
+  if [[ "$off_x" =~ ^[0-9]+$ && "$off_text" -eq 1 ]]; then
+    record "SETTINGS TOGGLE OFF (${LABEL}, ${theme}): PASS, Off text visible; knob left-edge x=${off_x}px"
   else
-    record "SETTINGS TOGGLE OFF: FAIL, screenshot captured but knob left edge could not be measured"
+    record "SETTINGS TOGGLE OFF (${LABEL}, ${theme}): FAIL, Off text visible=${off_text}; knob left edge=${off_x:-unavailable}"
     script_fail=1
   fi
   adb shell input tap "$tx" "$ty" || true
@@ -206,31 +216,33 @@ capture_settings_toggle() {
     state="unknown"
   fi
   if [ "$state" != "true" ]; then
-    record "SETTINGS TOGGLE ON: FAIL, checked state did not become true (label=${label:-none}, state=${state:-missing})"
+    record "SETTINGS TOGGLE ON (${LABEL}, ${theme}): FAIL, checked state did not become true (label=${label:-none}, state=${state:-missing})"
     shot "settings-toggle-on-failed-${theme}"
     script_fail=1
     return 1
   fi
   labels_to "settings-toggle-on-${theme}"
+  on_text=0
+  grep -Eiq '(^|[^[:alpha:]])on([^[:alpha:]]|$)' "$out/texts-settings-toggle-on-${theme}.txt" && on_text=1
   shot "$on_image"
   on_x=$(python3 ci/png_knob_left.py "$out/${on_image}.png" "$x1" "$y1" "$x2" "$y2" 2> "$out/${on_image}-measure-error.txt" || true)
-  if [[ "$on_x" =~ ^[0-9]+$ ]]; then
-    record "SETTINGS TOGGLE ON: PASS, label=${label:-none}; knob left-edge x=${on_x}px"
+  if [[ "$on_x" =~ ^[0-9]+$ && "$on_text" -eq 1 ]]; then
+    record "SETTINGS TOGGLE ON (${LABEL}, ${theme}): PASS, On text visible; knob left-edge x=${on_x}px"
   else
-    record "SETTINGS TOGGLE ON: FAIL, screenshot captured but knob left edge could not be measured"
+    record "SETTINGS TOGGLE ON (${LABEL}, ${theme}): FAIL, On text visible=${on_text}; knob left edge=${on_x:-unavailable}"
     script_fail=1
   fi
   if [[ "$off_x" =~ ^[0-9]+$ && "$on_x" =~ ^[0-9]+$ ]]; then
     delta=$((on_x - off_x))
     [ "$delta" -lt 0 ] && delta=$((-delta))
     if [ "$delta" -ge 24 ]; then
-      record "SETTINGS TOGGLE KNOB MOVEMENT: PASS, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
+      record "SETTINGS TOGGLE KNOB MOVEMENT (${LABEL}, ${theme}): PASS, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
     else
-      record "SETTINGS TOGGLE KNOB MOVEMENT: FAIL, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
+      record "SETTINGS TOGGLE KNOB MOVEMENT (${LABEL}, ${theme}): FAIL, OFF x=${off_x}px; ON x=${on_x}px; difference=${delta}px (required >=24px)"
       script_fail=1
     fi
   else
-    record "SETTINGS TOGGLE KNOB MOVEMENT: FAIL, OFF/ON pixel positions unavailable"
+    record "SETTINGS TOGGLE KNOB MOVEMENT (${LABEL}, ${theme}): FAIL, OFF/ON pixel positions unavailable"
     script_fail=1
   fi
   adb shell input swipe "$tx" "$ty" "$tx" "$ty" 900 > "$out/toggle-press-${theme}.txt" 2>&1 &
@@ -238,7 +250,7 @@ capture_settings_toggle() {
   sleep 0.20
   shot "$pressed_image"
   wait "$press_pid" || true
-  record "SETTINGS TOGGLE PRESS: captured during held pointer; visually verify knob squash"
+  record "SETTINGS TOGGLE PRESS (${LABEL}, ${theme}): captured during held pointer; visually verify knob squash"
   return 0
 }
 capture_settings_cache_size() {
@@ -253,49 +265,14 @@ capture_settings_cache_size() {
   labels_to "settings-cache-size-${theme}"
   shot "settings-cache-size-${theme}"
   row=$(grep -Ei 'storage|cache' "$out/$text_file" 2>/dev/null | head -1 || true)
-  if [ -n "$row" ] && printf '%s\n' "$row" | grep -Eqi '[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB).*/[[:space:]]*(Auto|[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB))'; then
-    record "SETTINGS CACHE SIZE (${theme}): PASS, used amount appears before cap: ${row}"
+  if [ -n "$row" ] && printf '%s\n' "$row" | grep -Eqi '[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB).*/[[:space:]]*(Auto|[0-9]+([.][0-9]+)?[[:space:]]*(MB|GB))' && ! printf '%s\n' "$row" | grep -Eqi '/[[:space:]]*0([.]0)?[[:space:]]*MB'; then
+    record "SETTINGS CACHE SIZE (${LABEL}, ${theme}): PASS, used amount appears before cap: ${row}"
+    record "SETTINGS STORAGE (${LABEL}, ${theme}): PASS, bottom storage line visible: ${row}"
   else
-    record "SETTINGS CACHE SIZE (${theme}): FAIL, expected a visible used / cap cache row; captured text: ${row:-none}"
+    record "SETTINGS CACHE SIZE (${LABEL}, ${theme}): FAIL, expected visible used / cap row; captured text: ${row:-none}"
+    record "SETTINGS STORAGE (${LABEL}, ${theme}): FAIL, bottom storage line missing or malformed; captured text: ${row:-none}"
     script_fail=1
   fi
-}
-
-capture_owner_tools_storage() {
-  local theme="${1:-default}" text_file="texts-owner-tools-storage-${1:-default}.txt"
-  local row
-  open_profile
-  if ! open_overflow; then
-    record "OWNER TOOLS STORAGE (${theme}): FAIL, profile overflow did not open"
-    script_fail=1
-    return 1
-  fi
-  if ! tap_text "Creator tools" "creator-tools" && ! tap_text "Owner tools" "owner-tools"; then
-    record "OWNER TOOLS STORAGE (${theme}): FAIL, owner tools entry not found"
-    script_fail=1
-    return 1
-  fi
-  sleep 3
-  scroll_to "storage" || true
-  dump
-  labels_to "owner-tools-storage-${theme}"
-  shot "owner-tools-storage-${theme}"
-  row=$(grep -Ei 'storage|cache' "$out/$text_file" 2>/dev/null | head -1 || true)
-  if [ -z "$row" ]; then
-    record "OWNER TOOLS STORAGE (${theme}): FAIL, storage line not visible; screenshot captured"
-    script_fail=1
-  elif printf '%s\n' "$row" | grep -Eqi '/[[:space:]]*0([.]0)?[[:space:]]*MB'; then
-    record "OWNER TOOLS STORAGE (${theme}): FAIL, cap still reads 0 MB: ${row}"
-    script_fail=1
-  elif printf '%s\n' "$row" | grep -Eqi '/[[:space:]]*(Auto|[1-9][0-9]*([.][0-9]+)?[[:space:]]*(MB|GB))'; then
-    record "OWNER TOOLS STORAGE (${theme}): PASS, cap is not 0 MB: ${row}"
-  else
-    record "OWNER TOOLS STORAGE (${theme}): FAIL, cap text not recognized: ${row}"
-    script_fail=1
-  fi
-  adb shell input keyevent KEYCODE_BACK || true
-  sleep 2
-  open_profile
 }
 
 fill_field() {
@@ -330,6 +307,15 @@ wait_front() {
   local i
   for i in $(seq 1 30); do
     focus_now | grep -q com.reels.app && return 0
+    sleep 1
+  done
+  return 1
+}
+wait_visible_text() {
+  local pattern="$1" limit="${2:-12}" i
+  for i in $(seq 1 "$limit"); do
+    dump
+    if has_text "$pattern"; then return 0; fi
     sleep 1
   done
   return 1
@@ -443,15 +429,15 @@ sleep "${SETTLE:-20}"
 adb shell settings put secure show_ime_with_hard_keyboard 0 || true
 
 capture_theme_set() {
-  local theme="$1" avx avy menu_opened=0 rows=0 missing="" item
-  local expected=("Theme colour" "Share account" "Invite friends and family" "Settings" "Creator tools")
+  local theme="$1" avx avy menu_opened=0 rows=0 missing="" item avatar_ok=0 avatar_attempt=0 attempt wait
+  local expected=("Theme colour" "Share account" "Invite friends and family" "Settings")
   record "--- ${theme} theme ---"
 
   open_home
   dump
   labels_to "home-${theme}"
   shot "home-${theme}"
-  record "HOME (${theme}): screenshot captured; edge-to-edge and bottom navigation require visual check"
+  record "HOME (${theme}): screenshot captured; visually inspect first six cards for any black tile, and check that no Android navigation pill is visible"
 
   open_reels
   sleep 2
@@ -468,17 +454,42 @@ capture_theme_set() {
   shot "profile-${theme}"
   record "PROFILE (${theme}): screenshot captured; top hairline and hidden system navigation require visual check"
 
-  # Check the larger profile-avatar hit area on 6.97. The center is scaled from the 320dp profile layout.
+  # Wait for the profile surface, then retry the avatar coordinate once if the dialog does not appear.
   avx=$((W * 18 / 100))
   avy=$((H * 44 / 100))
-  tap_xy "$avx" "$avy"
-  dump
-  labels_to "profile-avatar-story-${theme}"
-  shot "profile-avatar-new-story-${theme}"
-  if grep -Fqi "new story" "$out/texts-profile-avatar-story-${theme}.txt" && grep -Fqi "camera" "$out/texts-profile-avatar-story-${theme}.txt" && grep -Fqi "gallery" "$out/texts-profile-avatar-story-${theme}.txt"; then
-    record "PROFILE AVATAR STORY (${theme}): PASS, New story dialog shows Camera and Gallery"
+  if wait_visible_text "Edit profile" 15; then
+    for attempt in 1 2; do
+      avatar_attempt="$attempt"
+      say "tap profile-avatar attempt ${attempt}: ${avx} ${avy}"
+      steps="${steps}profile-avatar-attempt${attempt}@${avx},${avy}; "
+      tap_xy "$avx" "$avy"
+      for wait in $(seq 1 8); do
+        labels_to "profile-avatar-story-${theme}-attempt${attempt}"
+        if grep -Fqi "new story" "$out/texts-profile-avatar-story-${theme}-attempt${attempt}.txt" && grep -Fqi "camera" "$out/texts-profile-avatar-story-${theme}-attempt${attempt}.txt" && grep -Fqi "gallery" "$out/texts-profile-avatar-story-${theme}-attempt${attempt}.txt"; then
+          avatar_ok=1
+          break
+        fi
+        sleep 1
+      done
+      shot "profile-avatar-new-story-${theme}-attempt${attempt}"
+      cp "$out/profile-avatar-new-story-${theme}-attempt${attempt}.png" "$out/profile-avatar-new-story-${theme}.png"
+      if [ "$avatar_ok" -eq 1 ]; then break; fi
+      if [ "$attempt" -eq 1 ]; then
+        adb shell input keyevent KEYCODE_BACK || true
+        sleep 2
+        open_profile
+        wait_visible_text "Edit profile" 15 || true
+      fi
+    done
   else
-    record "PROFILE AVATAR STORY (${theme}): FAIL, New story with Camera and Gallery not visible after profile-avatar tap"
+    shot "profile-avatar-new-story-${theme}"
+    record "PROFILE AVATAR STORY (${LABEL}, ${theme}): FAIL, profile did not finish loading (Edit profile not visible); avatar was not tapped"
+    script_fail=1
+  fi
+  if [ "$avatar_ok" -eq 1 ]; then
+    record "PROFILE AVATAR STORY (${LABEL}, ${theme}): PASS, New story with Camera and Gallery visible after profile-avatar tap attempt ${avatar_attempt}"
+  elif [ "$avatar_attempt" -gt 0 ]; then
+    record "PROFILE AVATAR STORY (${LABEL}, ${theme}): FAIL, New story with Camera and Gallery not visible after ${avatar_attempt} attempts"
     script_fail=1
   fi
   adb shell input keyevent KEYCODE_BACK || true
@@ -517,17 +528,17 @@ capture_theme_set() {
     fi
   done
   if [ "$menu_opened" -ne 1 ]; then
-    record "OVERFLOW MENU (${theme}): FAIL, menu was not opened"
+    record "OVERFLOW MENU (${LABEL}, ${theme}): FAIL, menu was not opened"
     script_fail=1
   elif [ -n "$missing" ]; then
-    record "OVERFLOW MENU (${theme}): FAIL, missing ${missing}; distinct UI labels=${rows}"
+    record "OVERFLOW MENU (${LABEL}, ${theme}): FAIL, missing ${missing}; distinct UI labels=${rows}"
     script_fail=1
   else
-    record "OVERFLOW MENU (${theme}): expected labels all present; distinct UI labels=${rows}; verify visible menu contains exactly five rows visually"
+    record "OVERFLOW MENU (${LABEL}, ${theme}): four expected labels present; visually verify exactly four visible rows and no navigation pill"
   fi
 
   if ! tap_text "Settings" "settings"; then
-    record "HELP/ABOUT (${theme}): FAIL, Settings entry not tappable"
+    record "SETTINGS PAGE (${LABEL}, ${theme}): FAIL, Settings entry not tappable"
     script_fail=1
   else
     sleep 3
@@ -537,7 +548,7 @@ capture_theme_set() {
     sleep 1
     labels_to "settings-page-scroll-${theme}"
     shot "settings-page-scroll-${theme}"
-    record "SETTINGS PAGE (${theme}): entry and one scrolled screenshot captured; visually verify white background and visible rows"
+    record "SETTINGS PAGE (${LABEL}, ${theme}): screenshots captured; visually verify white background and visible rows"
     capture_settings_toggle "$theme" || true
     capture_settings_cache_size "$theme"
     if ! has_text "help and about"; then scroll_to "help and about" || true; fi
@@ -564,7 +575,6 @@ capture_theme_set() {
   adb shell input keyevent KEYCODE_BACK || true
   sleep 2
   open_profile
-  capture_owner_tools_storage "$theme" || true
 }
 
 # Discover whether the app exposes explicit light and dark choices through Theme colour.
