@@ -1,0 +1,171 @@
+name: reels-ui-shots
+run-name: UNAT Reels ${{ inputs.version_name }} UI screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: "Direct https URL of the APK to install"
+        required: true
+      apk_sha256:
+        description: "Expected sha256 of the APK"
+        required: true
+      version_name:
+        description: "Expected APK versionName"
+        required: true
+      version_code:
+        description: "Expected APK versionCode"
+        required: true
+      api_level:
+        description: "Android API level of the emulator"
+        default: "33"
+        required: false
+      settle_seconds:
+        description: "Seconds to wait for the app after its splash screen"
+        default: "20"
+        required: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: reels-ui-shots
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - label: "320dp"
+            width: 480
+            height: 800
+            density: 240
+          - label: "360dp"
+            width: 1080
+            height: 1920
+            density: 480
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download, verify hash and APK version
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+          WANT_SHA: ${{ inputs.apk_sha256 }}
+          WANT_VERSION_NAME: ${{ inputs.version_name }}
+          WANT_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o app.apk "$APK_URL"
+          test -s app.apk
+          head -c 2 app.apk | grep -q PK || { echo "::error::download is not an APK"; exit 1; }
+          SIZE=$(stat -c %s app.apk)
+          SHA=$(sha256sum app.apk | cut -d' ' -f1)
+          echo "::notice::APK $SIZE bytes, sha256 $SHA"
+          if [ "$SHA" != "$WANT_SHA" ]; then
+            echo "::error::sha256 mismatch"
+            exit 1
+          fi
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
+          AAPT="$BUILD_TOOLS/aapt"
+          if [ -x "$AAPT" ]; then
+            BADGING=$("$AAPT" dump badging app.apk)
+          elif [ -x "$BUILD_TOOLS/aapt2" ]; then
+            BADGING=$("$BUILD_TOOLS/aapt2" dump badging app.apk)
+          else
+            echo "::error::aapt/aapt2 not found to verify APK version"
+            exit 1
+          fi
+          PACKAGE_LINE=$(printf '%s\n' "$BADGING" | grep -m1 '^package:')
+          echo "$PACKAGE_LINE"
+          printf '%s\n' "$PACKAGE_LINE" | grep -F "versionName='$WANT_VERSION_NAME'" >/dev/null || { echo "::error::versionName mismatch"; exit 1; }
+          printf '%s\n' "$PACKAGE_LINE" | grep -F "versionCode='$WANT_VERSION_CODE'" >/dev/null || { echo "::error::versionCode mismatch"; exit 1; }
+          {
+            echo "| item | value |"
+            echo "| --- | --- |"
+            echo "| APK | $SIZE bytes |"
+            echo "| sha256 | \`$SHA\` |"
+            echo "| package | $PACKAGE_LINE |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install screenshot helpers
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v tesseract >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg tesseract-ocr
+          fi
+          ffmpeg -version | head -1
+          tesseract --version | head -1
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo apt-get clean || true
+          df -h / | tail -1
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm4all"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator and screenshot set
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          LABEL: ${{ matrix.label }}
+          W: ${{ matrix.width }}
+          H: ${{ matrix.height }}
+          D: ${{ matrix.density }}
+          SETTLE: ${{ inputs.settle_seconds }}
+          VERSION_NAME: ${{ inputs.version_name }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 4
+          ram-size: 4096
+          emulator-boot-timeout: 1200
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          script: bash ci/reels-ui-shots.sh
+
+      - name: Publish screenshots to ci-screens/
+        if: always()
+        env:
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          dest="ci-screens/reels-ui/run-${GITHUB_RUN_NUMBER}/${LABEL}"
+          mkdir -p "$dest"
+          cp "results/${LABEL}"/*.png "$dest"/ 2>/dev/null || true
+          cp "results/${LABEL}"/*.txt "$dest"/ 2>/dev/null || true
+          ls -l "$dest" || true
+          if ! compgen -G "$dest/*.png" >/dev/null; then echo "::error::no screenshots to commit for ${LABEL}"; exit 1; fi
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "reels ui shots"
+          git add -f "ci-screens/reels-ui"
+          git commit -m "screens: UNAT Reels UI ${LABEL} run ${GITHUB_RUN_NUMBER}" || true
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then pushed=1; break; fi
+            sleep 5
+          done
+          test "$pushed" -eq 1 || { echo "::error::failed to push screenshots to main"; exit 1; }
+
+      - name: Screenshots and outputs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reels-ui-${{ matrix.label }}
+          path: results/
+          retention-days: 30
